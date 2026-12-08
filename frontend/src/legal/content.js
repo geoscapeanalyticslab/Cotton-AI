@@ -8,7 +8,7 @@
  * Update `LAST_UPDATED` whenever the text changes.
  */
 
-export const LAST_UPDATED = '6 November 2026';
+export const LAST_UPDATED = '8 December 2026';
 
 export const OPERATOR = {
   name: 'Geoscape Analytics Lab',
@@ -48,6 +48,7 @@ export const PRIVACY_SECTIONS = [
         'Google Sign-In. Signing in is optional and only needed for live Earth Engine queries. When you sign in, Google returns your email address and an OAuth 2.0 access token to the page. The token is kept in memory for the current tab, is never written to storage, and is never sent to us. Closing or reloading the tab, or clicking "Sign out", discards it (sign-out also revokes it with Google).',
         'Earth Engine requests. Once signed in, the Dashboard sends Earth Engine API requests from your browser directly to Google, authorised with your token. Those requests tell Google which area and time range you are looking at. They do not pass through any server of ours.',
         'Map interaction. The district, field and year you select are held in browser memory so the Dashboard can show the matching numbers. They are not transmitted to us or stored anywhere.',
+        'Training CSVs you upload. The "Upload your CSV" feature reads your file with the browser\u2019s FileReader API. The file is parsed in the page, never uploaded to us, and is discarded when you close or reload the tab. When you run the model, the coordinates and class labels it contains are sent to Google Earth Engine as part of the computation request, authorised with your own access token, in the same way as any other Earth Engine query the Dashboard makes. Results are returned to your browser and are not written to an Earth Engine asset or to any storage of ours.',
         'Theme preference. Your light/dark choice is saved in your browser\u2019s localStorage under the key "theme". It never leaves your device.',
         'Server logs. The Dashboard is hosted on GitHub Pages. GitHub may record standard technical information such as IP address, browser type and requested URL when serving the files. We do not have access to those logs.'
       ),

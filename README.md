@@ -17,6 +17,66 @@ Sign-in uses the Google Identity Services **token flow**
 (`google.accounts.oauth2.initTokenClient`), so there is no backend and no client
 secret. The token is passed straight to `ee.data.setAuthToken()`.
 
+## Upload your CSV — train the model on your own points
+
+The orange **Upload your CSV** button in the header opens a dialog that turns
+field-collected GPS points into a cotton map for the selected district and
+season. Everything runs in the browser and in the signed-in user's own Earth
+Engine account; nothing is uploaded to a server of ours and nothing is written
+to an Earth Engine asset.
+
+| Step | Where it happens |
+|---|---|
+| Download the CSV template | `frontend/src/ml/csv.js` (`buildTemplateCsv`) |
+| Parse + validate the upload | `frontend/src/ml/csv.js` (`parseTrainingCsv`) |
+| Stratified train/test split | `frontend/src/ml/csv.js` (`stratifiedSplit`) |
+| Train, score and vectorise | `frontend/src/ee/classify.js` |
+| Dialog and results UI | `frontend/src/components/UploadCsvModal.jsx` |
+
+### CSV format
+
+Required columns: `latitude`, `longitude`, `class`. Optional: `label`, `notes`.
+Comment lines starting with `#` are ignored, and comma, semicolon and tab
+delimiters are all accepted. Common header spellings (`lat`, `lon`, `lng`, `x`,
+`y`) are recognised, and the `class` column accepts `1`/`0` or words such as
+`cotton`/`non_cotton`.
+
+`class = 1` means cotton; `class = 0` means anything else. Both classes are
+required — a one-class upload is rejected, because a classifier with no
+counter-examples labels everything cotton. The hard minimum is 5 points per
+class; the dialog nudges toward 30+.
+
+### Model
+
+1. Three Sentinel-2 SR composites per season — early (15 Apr – 15 Jun), peak
+   (15 Jul – 15 Sep) and late (15 Sep – 15 Nov) — so cotton's phenology
+   separates it from rice, sugarcane and fallow ground. Windows that have not
+   started yet are skipped and the dialog says so.
+2. Cloud Score+ (`cs_cdf >= 0.6`) masking, as in `ee/ndvi.js`.
+3. Per window: B3, B4, B8, B11 plus NDVI and NDWI → up to 18 input bands.
+4. `ee.Classifier.smileRandomForest` trained on the training split only.
+5. The held-out split gives the error matrix, overall accuracy and kappa.
+6. The classified image gets a 3×3 majority filter, an optional ESA WorldCover
+   cropland mask (class 40, the same mask the district statistics use), and is
+   vectorised with `reduceToVectors`. Patches below the minimum area are
+   dropped and the largest 1,500 are drawn.
+
+The composite is deliberately **not** `unmask`ed: a training point with no
+clear pixel is dropped by `sampleRegions` rather than trained on a fabricated
+value, which is what the "no imagery at your points" error relies on. The
+dialog reports how many of the requested points actually survived sampling.
+
+Results are shown as purple polygons on the map and can be downloaded as
+GeoJSON. They are held in React state only — switching district or season hides
+the layer rather than discarding it, and a reload clears it.
+
+### Known limits
+
+- 10 m output over a large district can exceed the 5-minute interactive Earth
+  Engine timeout; 20 m is the default for that reason.
+- Accuracy from a few dozen test points has a wide confidence interval. The
+  dialog says so rather than presenting the number as a validated figure.
+
 ## One-time Google Cloud setup
 
 Everything below lives in the project that owns the OAuth client

@@ -9,6 +9,18 @@ const SELECTED_FILL = '#d97706';
 const DISTRICT_FILL = '#3b82f6';
 const DISTRICT_SELECTED_FILL = '#10b981';
 
+/** Polygons predicted by the user's own uploaded training points. */
+const USER_FILL = '#a855f7';
+
+function userPolygonStyle() {
+  return {
+    color: USER_FILL,
+    weight: 1.2,
+    fillColor: USER_FILL,
+    fillOpacity: 0.45,
+  };
+}
+
 function fieldStyle(feature, selectedId, isDark) {
   const selected = feature.properties.id === selectedId;
   return {
@@ -81,6 +93,7 @@ function ZoomTracker({ onZoomChange }) {
 
 export default function MapView({
   polygons,
+  userPolygons,
   districts,
   selectedDistrict,
   onSelectDistrict,
@@ -164,6 +177,24 @@ export default function MapView({
                 e.target.setStyle(districtStyle(feature, selectedDistrict));
               },
             });
+          }}
+        />
+      )}
+
+      {/* Cotton predicted by the user's own uploaded training samples. Shown at
+          every zoom level: it is the result the user just asked for. */}
+      {userPolygons && userPolygons.features?.length > 0 && (
+        <GeoJSON
+          key={userPolygons.__key || 'user-polygons'}
+          data={userPolygons}
+          style={userPolygonStyle}
+          onEachFeature={(feature, layer) => {
+            const area = feature.properties?.area_ha;
+            layer.bindTooltip(
+              `<div class="district-tooltip"><strong>Your model: cotton</strong><br/>` +
+                `<span class="tooltip-sub">${area ? `${area.toLocaleString()} ha` : 'predicted patch'}</span></div>`,
+              { sticky: true, opacity: 0.95 }
+            );
           }}
         />
       )}
