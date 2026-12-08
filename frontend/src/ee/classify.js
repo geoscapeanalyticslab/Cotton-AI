@@ -1,13 +1,21 @@
 /**
- * Supervised cotton classification from user-supplied training points.
+ * Cotton presence mapping from user-supplied training points.
  *
- * The user uploads a CSV of GPS points labelled cotton (1) / not cotton (0).
- * Those points are split into a training and a test set in the browser, then:
+ * The user uploads a CSV of GPS points that are all cotton — this is not a
+ * land-cover classification, so there is no second class in the file. A
+ * classifier still needs something to contrast against, so Earth Engine
+ * samples its own background points from the district's cropland, away from
+ * the user's points. Then:
  *
  *   1. a three-window Sentinel-2 phenology composite is built for the season
- *   2. a random forest is trained on the training points
- *   3. the held-out test points give an honest accuracy / kappa / error matrix
+ *   2. a random forest is trained on cotton points + sampled background
+ *   3. held-out cotton points give the recall; held-out background completes
+ *      the error matrix
  *   4. the classified image is masked to cropland and vectorised into polygons
+ *
+ * Because the negatives are sampled rather than visited, the overall accuracy
+ * measures separation from background, not from verified non-cotton ground.
+ * The caller is expected to say so.
  *
  * Everything runs in Earth Engine under the user's own signed-in account, via
  * the same token flow the climate and NDVI queries already use. Nothing is
@@ -46,7 +54,21 @@ export const DEFAULTS = {
   minAreaHa: 1,
   maxPolygons: 1500,
   croplandMask: true,
+  /** Background points sampled per cotton point, and the bounds on that. */
+  backgroundRatio: 3,
+  minBackground: 60,
+  maxBackground: 1200,
+  /** Metres around a cotton point where background is not sampled. */
+  exclusionM: 300,
 };
+
+/** How many background points a given number of cotton points earns. */
+export function backgroundCountFor(cottonCount) {
+  return Math.min(
+    DEFAULTS.maxBackground,
+    Math.max(DEFAULTS.minBackground, Math.round(cottonCount * DEFAULTS.backgroundRatio))
+  );
+}
 
 function iso(date) {
   return date.toISOString().slice(0, 10);
@@ -136,10 +158,36 @@ function buildComposite(ee, region, year) {
 
 function pointsToFeatureCollection(ee, points) {
   return ee.FeatureCollection(
-    points.map((p) =>
-      ee.Feature(ee.Geometry.Point([p.lon, p.lat]), { class: p.class, pid: p.id })
-    )
+    points.map((p) => ee.Feature(ee.Geometry.Point([p.lon, p.lat]), { class: 1, pid: p.id }))
   );
+}
+
+/**
+ * Sample background ("not cotton") points inside the district.
+ *
+ * Drawn from the cropland domain so the contrast is cotton against other
+ * farmland rather than cotton against desert, and kept at least `exclusionM`
+ * from every cotton point the user supplied so a background point is unlikely
+ * to land in a cotton field that simply was not visited.
+ */
+function sampleBackground(ee, { eeRegion, domain, allCottonFc, count, scale, seed, exclusionM }) {
+  // distance() is masked beyond the search radius, so unmask(0)+gt(0) gives a
+  // 1 inside the exclusion buffer and 0 outside it.
+  const nearCotton = allCottonFc.distance(exclusionM).unmask(-1).gte(0);
+  const eligible = domain.updateMask(nearCotton.not()).rename('bg').selfMask();
+
+  return eligible
+    .sample({
+      region: eeRegion,
+      scale,
+      numPixels: count,
+      seed,
+      geometries: true,
+      tileScale: 4,
+      dropNulls: true,
+    })
+    .map((f) => f.set('class', 0))
+    .randomColumn('rnd', seed);
 }
 
 /** ee.Geometry from a GeoJSON geometry or Feature. */
@@ -156,8 +204,9 @@ function toEeGeometry(ee, geojson) {
  * @param {object} options.region         GeoJSON geometry or Feature to classify
  * @param {string} options.regionLabel    human-readable name, used in messages
  * @param {number} options.year           season year
- * @param {Array}  options.train          training points [{lat, lon, class}]
- * @param {Array}  options.test           held-out test points
+ * @param {Array}  options.train          training cotton points [{lat, lon}]
+ * @param {Array}  options.test           held-out cotton points
+ * @param {number} [options.trainFraction] same fraction, applied to background
  * @param {number} [options.numTrees]
  * @param {number} [options.seed]
  * @param {number} [options.scale]        metres; classification + vectorising scale
@@ -173,6 +222,7 @@ export async function runCottonClassification({
   year,
   train,
   test,
+  trainFraction = DEFAULTS.trainFraction,
   numTrees = DEFAULTS.numTrees,
   seed = DEFAULTS.seed,
   scale = DEFAULTS.scale,
@@ -187,7 +237,7 @@ export async function runCottonClassification({
   };
 
   if (!train?.length || !test?.length) {
-    throw new Error('The train/test split produced an empty set — add more points.');
+    throw new Error('The train/test split produced an empty set — add more cotton points.');
   }
 
   const eeRegion = toEeGeometry(ee, region);
@@ -197,8 +247,32 @@ export async function runCottonClassification({
     windows.some((w) => name.startsWith(`${w.key}_`))
   );
 
-  const trainFc = pointsToFeatureCollection(ee, train);
-  const testFc = pointsToFeatureCollection(ee, test);
+  const cottonTrainFc = pointsToFeatureCollection(ee, train);
+  const cottonTestFc = pointsToFeatureCollection(ee, test);
+  const allCottonFc = pointsToFeatureCollection(ee, [...train, ...test]);
+
+  // The user's file is cotton only, so the contrast class is drawn here.
+  const cropland = ee.ImageCollection(WORLDCOVER).first().select('Map').eq(CROPLAND_CLASS);
+  const domain = croplandMask ? cropland : ee.Image(1).clip(eeRegion);
+  const backgroundCount = backgroundCountFor(train.length + test.length);
+
+  report('Sampling background points across the district…');
+  const background = sampleBackground(ee, {
+    eeRegion,
+    domain,
+    allCottonFc,
+    count: backgroundCount,
+    scale,
+    seed,
+    exclusionM: DEFAULTS.exclusionM,
+  });
+  // Split the background the same way as the cotton points, so the held-out
+  // half is never seen in training either.
+  const bgTrain = background.filter(ee.Filter.lt('rnd', trainFraction));
+  const bgTest = background.filter(ee.Filter.gte('rnd', trainFraction));
+
+  const trainFc = cottonTrainFc.merge(bgTrain);
+  const testFc = cottonTestFc.merge(bgTest);
 
   // Sampling runs against the composite before any cropland mask, so a point
   // that WorldCover calls "not cropland" still trains the model; the cropland
@@ -221,11 +295,21 @@ export async function runCottonClassification({
 
   const validated = testSamples.classify(classifier);
   const matrix = validated.errorMatrix('class', 'classification');
+  const cottonTest = validated.filter(ee.Filter.eq('class', 1));
 
   const metricsRaw = await evaluate(
     ee.Dictionary({
       trainUsed: trainSamples.size(),
       testUsed: testSamples.size(),
+      cottonTrainUsed: trainSamples.filter(ee.Filter.eq('class', 1)).size(),
+      cottonTestUsed: cottonTest.size(),
+      backgroundUsed: trainSamples.filter(ee.Filter.eq('class', 0)).size(),
+      // Share of the user's held-out cotton points the model finds again.
+      cottonRecall: ee.Algorithms.If(
+        cottonTest.size().gt(0),
+        cottonTest.aggregate_mean('classification'),
+        null
+      ),
       matrix: matrix.array(),
       accuracy: matrix.accuracy(),
       kappa: matrix.kappa(),
@@ -235,9 +319,14 @@ export async function runCottonClassification({
     })
   );
 
-  if (!metricsRaw.trainUsed) {
+  if (!metricsRaw.cottonTrainUsed) {
     throw new Error(
-      `No Sentinel-2 pixels were found at any training point for ${year}. Check that the coordinates are inside ${regionLabel}, and that latitude and longitude are not swapped.`
+      `No Sentinel-2 pixels were found at any of your cotton points for ${year}. Check that the coordinates are inside ${regionLabel}, and that latitude and longitude are not swapped.`
+    );
+  }
+  if (!metricsRaw.backgroundUsed) {
+    throw new Error(
+      `No background points could be sampled inside ${regionLabel}. Try turning the cropland-only option off, or pick a district with mapped cropland.`
     );
   }
 
@@ -252,10 +341,7 @@ export async function runCottonClassification({
     .reduceNeighborhood({ reducer: ee.Reducer.mode(), kernel: ee.Kernel.square(1) })
     .rename('cotton');
 
-  if (croplandMask) {
-    const cropland = ee.ImageCollection(WORLDCOVER).first().select('Map').eq(CROPLAND_CLASS);
-    cotton = cotton.updateMask(cropland);
-  }
+  if (croplandMask) cotton = cotton.updateMask(cropland);
   cotton = cotton.updateMask(cotton).clip(eeRegion);
 
   const areaInfo = await evaluate(
@@ -319,8 +405,13 @@ export async function runCottonClassification({
       producers: metricsRaw.producers || [],
       consumers: metricsRaw.consumers || [],
       importance: metricsRaw.importance || null,
+      cottonRecall: metricsRaw.cottonRecall ?? null,
       trainUsed: metricsRaw.trainUsed || 0,
       testUsed: metricsRaw.testUsed || 0,
+      cottonTrainUsed: metricsRaw.cottonTrainUsed || 0,
+      cottonTestUsed: metricsRaw.cottonTestUsed || 0,
+      backgroundUsed: metricsRaw.backgroundUsed || 0,
+      backgroundRequested: backgroundCount,
       trainRequested: train.length,
       testRequested: test.length,
     },

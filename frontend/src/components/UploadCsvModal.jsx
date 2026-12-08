@@ -3,11 +3,16 @@ import {
   downloadTemplate,
   downloadTextFile,
   parseTrainingCsv,
-  stratifiedSplit,
-  MIN_PER_CLASS,
+  splitPoints,
   MIN_TOTAL,
+  RECOMMENDED_TOTAL,
 } from '../ml/csv';
-import { runCottonClassification, DEFAULTS, resolveSeasonWindows } from '../ee/classify';
+import {
+  runCottonClassification,
+  backgroundCountFor,
+  DEFAULTS,
+  resolveSeasonWindows,
+} from '../ee/classify';
 
 const SCALE_OPTIONS = [
   { value: 10, label: '10 m — finest, slowest' },
@@ -100,7 +105,7 @@ export default function UploadCsvModal({
 
   const split = useMemo(() => {
     if (!parsed?.points?.length) return null;
-    return stratifiedSplit(parsed.points, trainPct / 100, Number(seed) || 0);
+    return splitPoints(parsed.points, trainPct / 100, Number(seed) || 0);
   }, [parsed, trainPct, seed]);
 
   const seasonInfo = useMemo(() => resolveSeasonWindows(year), [year]);
@@ -151,6 +156,7 @@ export default function UploadCsvModal({
         year,
         train: split.train,
         test: split.test,
+        trainFraction: trainPct / 100,
         numTrees: Number(numTrees) || DEFAULTS.numTrees,
         seed: Number(seed) || 0,
         scale: Number(scale) || DEFAULTS.scale,
@@ -233,20 +239,19 @@ export default function UploadCsvModal({
             <li>
               <span className="csv-step-num">1</span>
               <div>
-                <strong>Download the template.</strong> It has one row per point:
-                <code>latitude</code>, <code>longitude</code>, <code>class</code>.
-                Set <code>class</code> to <code>1</code> where you stood in cotton and{' '}
-                <code>0</code> for anything else — rice, sugarcane, fallow, bare soil, water,
-                buildings.
+                <strong>Download the template.</strong> One row per point:
+                <code>latitude</code>, <code>longitude</code>. Every row is a cotton
+                point — there is no second class to fill in. Cotton AI samples its own
+                background points from the district&apos;s cropland to contrast against.
               </div>
             </li>
             <li>
               <span className="csv-step-num">2</span>
               <div>
-                <strong>Collect your points in the field</strong> with a phone or handheld GPS,
-                in decimal degrees (WGS84). You need both classes and at least {MIN_TOTAL}{' '}
-                points in total; 30 or more of each, spread across the district, gives a model
-                worth trusting.
+                <strong>Stand in cotton fields and record the point</strong> with a phone or
+                handheld GPS, in decimal degrees (WGS84). At least {MIN_TOTAL} points;{' '}
+                {RECOMMENDED_TOTAL} or more, spread across the district rather than clustered
+                in one corner, gives a model worth trusting.
               </div>
             </li>
             <li>
@@ -254,7 +259,7 @@ export default function UploadCsvModal({
               <div>
                 <strong>Upload it back here,</strong> choose how much of it to hold back for
                 testing, and run the model. The held-back points are never used for training,
-                so the accuracy you see is an honest one. <strong>One district per file</strong> —
+                so the recall you see is an honest one. <strong>One district per file</strong> —
                 every point must sit inside {district} District, and only {district} is mapped.
               </div>
             </li>
@@ -305,9 +310,12 @@ export default function UploadCsvModal({
           {parsed && (
             <div className="csv-summary">
               <div className="csv-chips">
-                <span className="csv-chip">{num(counts.total)} usable points</span>
-                <span className="csv-chip csv-chip-cotton">{num(counts.cotton)} cotton</span>
-                <span className="csv-chip csv-chip-other">{num(counts.nonCotton)} not cotton</span>
+                <span className="csv-chip csv-chip-cotton">
+                  {num(counts.total)} cotton points
+                </span>
+                <span className="csv-chip csv-chip-muted">
+                  + {num(backgroundCountFor(counts.total))} background points sampled by Earth Engine
+                </span>
                 {parsed.rejectedRows.length > 0 && (
                   <span className="csv-chip csv-chip-muted">
                     {num(parsed.rejectedRows.length)} rows skipped
@@ -368,7 +376,7 @@ export default function UploadCsvModal({
                 </span>
                 {split && (
                   <span className="csv-split-counts">
-                    {split.train.length} points train · {split.test.length} points test
+                    {split.train.length} cotton train · {split.test.length} cotton test
                   </span>
                 )}
               </label>
@@ -383,8 +391,9 @@ export default function UploadCsvModal({
                 className="csv-slider"
               />
               <p className="csv-hint">
-                The split is stratified, so the cotton / not-cotton ratio is the same on both
-                sides. With a small sample, holding back 30% is usually the better trade.
+                The same fraction is applied to the sampled background points, so the held-back
+                half is never seen during training. With a small sample, holding back 30% is
+                usually the better trade.
               </p>
 
               <div className="csv-grid">
@@ -491,15 +500,21 @@ export default function UploadCsvModal({
               </h3>
 
               <div className="csv-metrics">
+                <div className={`csv-metric ${accuracyTone(result.metrics.cottonRecall)}`}>
+                  <span className="csv-metric-value">{pct(result.metrics.cottonRecall)}</span>
+                  <span className="csv-metric-label">
+                    Your held-back cotton
+                    <br />
+                    points found again
+                  </span>
+                </div>
                 <div className={`csv-metric ${accuracyTone(result.metrics.accuracy)}`}>
                   <span className="csv-metric-value">{pct(result.metrics.accuracy)}</span>
-                  <span className="csv-metric-label">Overall accuracy<br />(on held-back points)</span>
-                </div>
-                <div className="csv-metric">
-                  <span className="csv-metric-value">
-                    {result.metrics.kappa == null ? '—' : result.metrics.kappa.toFixed(2)}
+                  <span className="csv-metric-label">
+                    Cotton vs background
+                    <br />
+                    (sampled, not visited)
                   </span>
-                  <span className="csv-metric-label">Kappa</span>
                 </div>
                 <div className="csv-metric">
                   <span className="csv-metric-value">{num(result.prediction.polygonCount)}</span>
@@ -514,24 +529,24 @@ export default function UploadCsvModal({
               {Array.isArray(matrix) && matrix.length === 2 && (
                 <table className="csv-matrix">
                   <caption>
-                    Error matrix on {result.metrics.testUsed} test points — rows are your
-                    labels, columns are the model&apos;s
+                    Error matrix on {result.metrics.testUsed} held-back points —{' '}
+                    {result.metrics.cottonTestUsed} of yours, the rest sampled background
                   </caption>
                   <thead>
                     <tr>
                       <th scope="col"> </th>
-                      <th scope="col">Predicted: not cotton</th>
+                      <th scope="col">Predicted: background</th>
                       <th scope="col">Predicted: cotton</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <th scope="row">Actually not cotton</th>
+                      <th scope="row">Sampled background</th>
                       <td className="csv-cell-right">{num(matrix[0][0])}</td>
                       <td>{num(matrix[0][1])}</td>
                     </tr>
                     <tr>
-                      <th scope="row">Actually cotton</th>
+                      <th scope="row">Your cotton points</th>
                       <td>{num(matrix[1][0])}</td>
                       <td className="csv-cell-right">{num(matrix[1][1])}</td>
                     </tr>
@@ -541,12 +556,21 @@ export default function UploadCsvModal({
 
               <ul className="csv-result-notes">
                 <li>
-                  Trained on {result.metrics.trainUsed} of {result.metrics.trainRequested} training
-                  points and tested on {result.metrics.testUsed} of {result.metrics.testRequested}
-                  {result.metrics.trainUsed < result.metrics.trainRequested && (
+                  Trained on {result.metrics.cottonTrainUsed} of {result.metrics.trainRequested} of
+                  your cotton points plus {num(result.metrics.backgroundUsed)} background points
+                  sampled from cropland, at least {DEFAULTS.exclusionM} m from any point you
+                  supplied
+                  {result.metrics.cottonTrainUsed < result.metrics.trainRequested && (
                     <> — the rest had no clear Sentinel-2 pixel for this season</>
                   )}
                   .
+                </li>
+                <li className="csv-note-warn">
+                  The background points were <strong>sampled, not visited</strong>. Some may sit
+                  in cotton you did not record, which pushes the &ldquo;cotton vs
+                  background&rdquo; figure down, and none of them confirms what the model calls
+                  cotton elsewhere is really cotton. The recall on your own held-back points is
+                  the figure to lean on.
                 </li>
                 <li>
                   Classified at {result.prediction.scale} m
@@ -567,8 +591,8 @@ export default function UploadCsvModal({
                   </li>
                 )}
                 <li>
-                  Accuracy on a few dozen points carries a wide margin of error. Treat this as a
-                  first look, not a validated map.
+                  A few dozen points carries a wide margin of error. Treat this as a first look,
+                  not a validated map.
                 </li>
               </ul>
 
@@ -602,7 +626,7 @@ export default function UploadCsvModal({
           )}
           {!progress && !parsed && (
             <span className="csv-hint">
-              Need {MIN_TOTAL}+ points ({MIN_PER_CLASS}+ of each class), all inside {district} District.
+              Need {MIN_TOTAL}+ cotton points, all inside {district} District.
             </span>
           )}
           <div className="csv-footer-actions">

@@ -2,8 +2,10 @@
  * CSV training-sample handling for the "Upload your CSV" workflow.
  *
  * The user downloads a template, fills it with their own field-collected GPS
- * points (cotton = 1, not cotton = 0), uploads it back, and the points become
- * the training/validation set for a supervised Earth Engine classification.
+ * points — all of them cotton — and uploads it back. This is cotton presence
+ * mapping, not a land-cover classification, so the file carries no second
+ * class: Earth Engine samples its own background points from the district's
+ * cropland, away from the user's points, to contrast against.
  *
  * Everything in this module runs in the browser — the file is never uploaded
  * to any server. The coordinates are only sent to Google Earth Engine, as part
@@ -15,20 +17,18 @@ export const SINDH_BOUNDS = { minLat: 23.0, maxLat: 28.8, minLon: 66.3, maxLon: 
 
 export const TEMPLATE_FILENAME = 'cotton-ai-training-template.csv';
 
-/**
- * Hard minimums, and the sample size we nudge users toward.
- * A run needs MIN_TOTAL points overall AND MIN_PER_CLASS of each class.
- */
-export const MIN_PER_CLASS = 5;
+/** Hard minimum cotton points, and the sample size we nudge users toward. */
 export const MIN_TOTAL = 15;
-export const RECOMMENDED_TOTAL = 60;
+export const RECOMMENDED_TOTAL = 40;
 
 /** Accepted spellings for each column, lower-cased and stripped of spaces. */
 const COLUMN_ALIASES = {
   latitude: ['latitude', 'lat', 'y', 'ycoord', 'ycoordinate', 'northing'],
   longitude: ['longitude', 'lon', 'lng', 'long', 'x', 'xcoord', 'xcoordinate', 'easting'],
+  // Optional. Older files may still carry a class column; rows marked as
+  // not-cotton in one are skipped rather than silently treated as cotton.
   class: ['class', 'classvalue', 'cls', 'target', 'iscotton', 'cotton'],
-  label: ['label', 'name', 'classname', 'landcover', 'type'],
+  label: ['label', 'name', 'classname', 'landcover', 'type', 'variety'],
   notes: ['notes', 'note', 'comment', 'comments', 'remarks'],
 };
 
@@ -42,22 +42,23 @@ const NON_COTTON_WORDS = [
 
 /** The template handed to the user. */
 export const TEMPLATE_ROWS = [
-  ['latitude', 'longitude', 'class', 'label', 'notes'],
-  ['26.214350', '69.049970', '1', 'cotton', 'Example row - delete and add your own GPS points'],
-  ['26.189000', '69.102000', '1', 'cotton', 'Stand in the field, record the centre of the plot'],
-  ['26.242100', '68.981500', '0', 'non_cotton', 'Example - sugarcane / rice / other crop'],
-  ['26.170400', '69.061200', '0', 'non_cotton', 'Example - bare soil, fallow or built-up'],
+  ['latitude', 'longitude', 'label', 'notes'],
+  ['26.214350', '69.049970', 'cotton', 'Example row - delete and add your own GPS points'],
+  ['26.189000', '69.102000', 'cotton', 'Stand in the field, record the centre of the plot'],
+  ['26.242100', '68.981500', 'cotton', 'Spread points across the district, not one corner'],
 ];
 
 const TEMPLATE_HEADER_NOTES = [
   '# Cotton AI - training sample template',
-  '# 1. Collect GPS points in the field (phone GPS, handheld GPS or Google Maps).',
-  '# 2. One row per point. Keep decimal degrees (WGS84), e.g. 26.214350 / 69.049970.',
-  '# 3. class = 1 for cotton, class = 0 for anything that is NOT cotton.',
-  '# 4. You need BOTH classes, and at least 15 points in total (aim for 30+ per class).',
+  '# 1. Every row is a COTTON point. Do not add other crops or land cover -',
+  '#    Cotton AI samples its own background points from the district.',
+  '# 2. Collect GPS points in the field (phone GPS, handheld GPS or Google Maps).',
+  '# 3. One row per point. Keep decimal degrees (WGS84), e.g. 26.214350 / 69.049970.',
+  '# 4. At least 15 points; 40 or more, spread across the district, works better.',
   '# 5. ONE DISTRICT PER FILE. Every point must fall inside the district selected',
   '#    on the dashboard. Points from another district are rejected.',
-  '# 6. Delete these comment lines and the example rows before uploading.',
+  '# 6. The label and notes columns are optional - keep them or delete them.',
+  '# 7. Delete these comment lines and the example rows before uploading.',
   '#',
 ];
 
@@ -273,7 +274,7 @@ function parseClassValue(raw) {
  *   warnings: string[],
  *   rejectedRows: Array<{line:number,reason:string}>,
  *   strayRows: Array<{line:number,district:string|null}>,
- *   counts: {cotton:number, nonCotton:number, outsideDistrict:number, total:number},
+ *   counts: {outsideDistrict:number, total:number},
  * }}
  */
 export function parseTrainingCsv(text, options = {}) {
@@ -284,7 +285,7 @@ export function parseTrainingCsv(text, options = {}) {
     warnings: [],
     rejectedRows: [],
     strayRows: [],
-    counts: { cotton: 0, nonCotton: 0, outsideDistrict: 0, total: 0 },
+    counts: { outsideDistrict: 0, total: 0 },
   };
 
   if (!text || !text.trim()) {
@@ -316,13 +317,6 @@ export function parseTrainingCsv(text, options = {}) {
     );
     return result;
   }
-  if (columns.class === undefined) {
-    result.errors.push(
-      'Could not find a "class" column. Add a class column with 1 for cotton and 0 for not cotton.'
-    );
-    return result;
-  }
-
   const seen = new Set();
   let id = 0;
 
@@ -332,8 +326,10 @@ export function parseTrainingCsv(text, options = {}) {
 
     const lat = Number(cells[columns.latitude]);
     const lon = Number(cells[columns.longitude]);
-    const cls = parseClassValue(cells[columns.class]);
     const label = columns.label !== undefined ? cells[columns.label] || '' : '';
+    // A class column is optional. Where one exists, a row explicitly marked
+    // as not-cotton is skipped rather than quietly trained on as cotton.
+    const cls = columns.class !== undefined ? parseClassValue(cells[columns.class]) : 1;
 
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
       result.rejectedRows.push({ line: lineNumber, reason: 'latitude or longitude is not a number' });
@@ -343,10 +339,17 @@ export function parseTrainingCsv(text, options = {}) {
       result.rejectedRows.push({ line: lineNumber, reason: 'coordinates are out of range' });
       continue;
     }
+    if (cls === 0) {
+      result.rejectedRows.push({
+        line: lineNumber,
+        reason: 'marked as not cotton — Cotton AI maps cotton only and samples its own background',
+      });
+      continue;
+    }
     if (cls === null) {
       result.rejectedRows.push({
         line: lineNumber,
-        reason: `class "${cells[columns.class] ?? ''}" is not 1 (cotton) or 0 (not cotton)`,
+        reason: `class "${cells[columns.class] ?? ''}" is not recognised as cotton`,
       });
       continue;
     }
@@ -383,14 +386,12 @@ export function parseTrainingCsv(text, options = {}) {
       id,
       lat,
       lon,
-      class: cls,
-      label: label || (cls === 1 ? 'cotton' : 'non_cotton'),
+      class: 1,
+      label: label || 'cotton',
       outsideDistrict,
       foundIn,
     });
     id += 1;
-    if (cls === 1) result.counts.cotton += 1;
-    else result.counts.nonCotton += 1;
   }
 
   result.counts.total = result.points.length;
@@ -400,25 +401,9 @@ export function parseTrainingCsv(text, options = {}) {
     result.errors.push('No usable rows — every row was rejected. Check the template for the expected format.');
     return result;
   }
-  if (result.counts.cotton === 0) {
-    result.errors.push('No cotton points (class = 1). A supervised model needs examples of cotton.');
-  }
-  if (result.counts.nonCotton === 0) {
-    result.errors.push(
-      'No non-cotton points (class = 0). Without counter-examples the model would label the whole district as cotton.'
-    );
-  }
   if (result.counts.total < MIN_TOTAL) {
     result.errors.push(
-      `Only ${result.counts.total} usable point(s). At least ${MIN_TOTAL} training samples are required.`
-    );
-  }
-  if (result.counts.cotton > 0 && result.counts.cotton < MIN_PER_CLASS) {
-    result.errors.push(`Only ${result.counts.cotton} cotton point(s). At least ${MIN_PER_CLASS} are needed per class.`);
-  }
-  if (result.counts.nonCotton > 0 && result.counts.nonCotton < MIN_PER_CLASS) {
-    result.errors.push(
-      `Only ${result.counts.nonCotton} non-cotton point(s). At least ${MIN_PER_CLASS} are needed per class.`
+      `Only ${result.counts.total} cotton point(s). At least ${MIN_TOTAL} training samples are required.`
     );
   }
 
@@ -455,13 +440,7 @@ export function parseTrainingCsv(text, options = {}) {
   }
   if (result.counts.total < RECOMMENDED_TOTAL) {
     result.warnings.push(
-      `${result.counts.total} points is a small sample. 60+ points (30 per class) give a far more reliable model.`
-    );
-  }
-  const ratio = result.counts.cotton / Math.max(1, result.counts.nonCotton);
-  if (ratio > 4 || ratio < 0.25) {
-    result.warnings.push(
-      'The two classes are very unbalanced. Aim for a roughly even number of cotton and non-cotton points.'
+      `${result.counts.total} points is a small sample. ${RECOMMENDED_TOTAL}+ cotton points, spread across the district, give a far more reliable model.`
     );
   }
 
@@ -492,33 +471,20 @@ function shuffle(items, rand) {
 }
 
 /**
- * Stratified train/test split: the cotton / non-cotton ratio is preserved in
- * both halves, and at least one point of each class stays in each half.
+ * Seeded train/test split of the user's cotton points. At least one point is
+ * always held back, so there is something to score the model on.
  *
- * @param {Array} points parsed training points
+ * @param {Array} points parsed cotton points
  * @param {number} trainFraction 0.5 – 0.95
  * @param {number} seed integer seed for a reproducible split
  */
-export function stratifiedSplit(points, trainFraction, seed = 42) {
+export function splitPoints(points, trainFraction, seed = 42) {
   const rand = mulberry32(seed);
-  const train = [];
-  const test = [];
+  const shuffled = shuffle(points, rand);
+  if (shuffled.length < 2) return { train: shuffled, test: [] };
 
-  for (const cls of [1, 0]) {
-    const group = shuffle(points.filter((p) => p.class === cls), rand);
-    if (!group.length) continue;
+  let nTrain = Math.round(shuffled.length * trainFraction);
+  nTrain = Math.min(Math.max(nTrain, 1), shuffled.length - 1);
 
-    let nTrain = Math.round(group.length * trainFraction);
-    // Never leave a class entirely out of either half.
-    nTrain = Math.min(Math.max(nTrain, 1), group.length - 1);
-    if (group.length === 1) nTrain = 1; // degenerate, validation will have caught it
-
-    train.push(...group.slice(0, nTrain));
-    test.push(...group.slice(nTrain));
-  }
-
-  return {
-    train: shuffle(train, rand),
-    test: shuffle(test, rand),
-  };
+  return { train: shuffled.slice(0, nTrain), test: shuffled.slice(nTrain) };
 }

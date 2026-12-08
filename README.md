@@ -35,21 +35,22 @@ to an Earth Engine asset.
 
 ### CSV format
 
-Required columns: `latitude`, `longitude`, `class`. Optional: `label`, `notes`.
+Required columns: `latitude`, `longitude`. Optional: `label`, `notes`.
 Comment lines starting with `#` are ignored, and comma, semicolon and tab
 delimiters are all accepted. Common header spellings (`lat`, `lon`, `lng`, `x`,
-`y`) are recognised, and the `class` column accepts `1`/`0` or words such as
-`cotton`/`non_cotton`.
+`y`) are recognised.
 
-`class = 1` means cotton; `class = 0` means anything else.
+**Every row is a cotton point.** This is cotton presence mapping, not a
+land-cover classification, so the file carries no second class. A `class`
+column is still tolerated for older files: rows marked as not-cotton are
+skipped with a reason rather than silently trained on.
 
 ### Limits enforced before anything reaches Earth Engine
 
 | Rule | Why |
 |---|---|
 | **One district per file.** Every point must fall inside the district selected on the dashboard | The model is trained, applied and clipped to that one boundary, so a point from elsewhere trains on ground the map will never cover |
-| **At least 15 usable points** (`MIN_TOTAL`) | Below that, an accuracy figure is meaningless |
-| **At least 5 of each class** (`MIN_PER_CLASS`) | A one-class upload makes a classifier that labels everything cotton |
+| **At least 15 cotton points** (`MIN_TOTAL`) | Below that, a recall figure is meaningless |
 
 Containment is tested in the browser with a ray-casting point-in-polygon
 (`pointInGeometry`, holes handled) against the district GeoJSON the dashboard
@@ -62,6 +63,29 @@ latitude/longitude.
 Validation is derived state, so changing the district on the dashboard
 re-checks the loaded file against the new boundary without a re-upload.
 
+### Where the negatives come from
+
+A classifier needs a contrast class, and the user supplies none, so Earth
+Engine samples its own background points inside the district:
+
+- drawn from the **cropland** domain, so the contrast is cotton against other
+  farmland rather than cotton against desert;
+- at least `DEFAULTS.exclusionM` (300 m) from **every** cotton point the user
+  gave, via `FeatureCollection.distance()`, so a background point is unlikely
+  to land in unrecorded cotton;
+- `backgroundCountFor()` = 3x the cotton count, floored at 60 and capped at
+  1,200;
+- given a `randomColumn` seeded with the same seed and split by the same
+  fraction as the cotton points, so the held-back background is never trained
+  on either.
+
+This shapes what the numbers mean, and the dialog says so:
+
+| Figure | What it actually measures |
+|---|---|
+| **Cotton recall** (headline) | Share of the user's *held-back* cotton points the model finds again. Honest — those are real visited points |
+| **Cotton vs background** | Separation from *sampled* background. Not verified non-cotton ground, and it says nothing about whether cotton predicted elsewhere is really cotton |
+
 ### Model
 
 1. Three Sentinel-2 SR composites per season — early (15 Apr – 15 Jun), peak
@@ -70,8 +94,9 @@ re-checks the loaded file against the new boundary without a re-upload.
    started yet are skipped and the dialog says so.
 2. Cloud Score+ (`cs_cdf >= 0.6`) masking, as in `ee/ndvi.js`.
 3. Per window: B3, B4, B8, B11 plus NDVI and NDWI → up to 18 input bands.
-4. `ee.Classifier.smileRandomForest` trained on the training split only.
-5. The held-out split gives the error matrix, overall accuracy and kappa.
+4. `ee.Classifier.smileRandomForest` trained on the training cotton points
+   plus the training half of the sampled background.
+5. The held-out halves give the error matrix, recall and kappa.
 6. The classified image gets a 3×3 majority filter, an optional ESA WorldCover
    cropland mask (class 40, the same mask the district statistics use), and is
    vectorised with `reduceToVectors`. Patches below the minimum area are
