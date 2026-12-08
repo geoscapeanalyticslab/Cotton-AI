@@ -3,6 +3,7 @@ import MapView from './components/MapView';
 import Sidebar from './components/Sidebar';
 import ChartsPanel from './components/ChartsPanel';
 import YieldPanel from './components/YieldPanel';
+import UploadCsvModal from './components/UploadCsvModal';
 import {
   fetchFields,
   fetchFieldPoints,
@@ -52,6 +53,10 @@ export default function App() {
 
   const [sindhHistory, setSindhHistory] = useState(null);
   const [sindhHistoryError, setSindhHistoryError] = useState(null);
+
+  // "Upload your CSV" — user-trained cotton classification
+  const [csvModalOpen, setCsvModalOpen] = useState(false);
+  const [userPrediction, setUserPrediction] = useState(null);
 
   const [eeAuthenticated, setEeAuthenticated] = useState(false);
   const [eeSigningIn, setEeSigningIn] = useState(false);
@@ -121,6 +126,27 @@ export default function App() {
       .then(setCurrentDistrictStats)
       .catch(() => setCurrentDistrictStats(null));
   }, [selectedDistrict]);
+
+  // GeoJSON geometry of the active district, handed to Earth Engine as the
+  // region to classify.
+  const selectedDistrictFeature = useMemo(() => {
+    if (!districts || !selectedDistrict) return null;
+    return (
+      districts.features.find((f) => {
+        const name = f.properties.district_name || f.properties.ADM2_NAME;
+        return name?.toLowerCase() === selectedDistrict.toLowerCase();
+      }) || null
+    );
+  }, [districts, selectedDistrict]);
+
+  // A prediction belongs to the district and season it was trained for; it is
+  // hidden (not discarded) while the user looks at another one.
+  const visiblePrediction = useMemo(() => {
+    if (!userPrediction) return null;
+    if (userPrediction.district !== selectedDistrict) return null;
+    if (userPrediction.prediction.year !== year) return null;
+    return userPrediction;
+  }, [userPrediction, selectedDistrict, year]);
 
   const selectedFeature = useMemo(() => {
     if (!polygons || selectedId === null) return null;
@@ -213,6 +239,15 @@ export default function App() {
             </span>
           )}
 
+          <button
+            type="button"
+            className="csv-upload-btn"
+            onClick={() => setCsvModalOpen(true)}
+          >
+            <span aria-hidden="true">⬆</span> Upload your CSV
+            {userPrediction && <span className="csv-upload-badge" title="A model result is loaded" />}
+          </button>
+
           {/* EE Auth Button */}
           {eeAuthenticated ? (
             <span className="ee-auth-status ee-authenticated">
@@ -263,6 +298,7 @@ export default function App() {
           {loadError && <div className="map-load-error">{loadError}</div>}
           <MapView
             polygons={polygons}
+            userPolygons={visiblePrediction?.geojson || null}
             districts={districts}
             selectedDistrict={selectedDistrict}
             onSelectDistrict={(dName) => {
@@ -278,7 +314,34 @@ export default function App() {
           <div className="map-legend">
             <span className="legend-swatch legend-swatch-district" /> Sindh District Boundary
             <span className="legend-swatch legend-swatch-field" style={{ marginLeft: 12 }} /> Cotton Field Polygon (Zoom In)
+            {visiblePrediction && (
+              <>
+                <span className="legend-swatch legend-swatch-user" style={{ marginLeft: 12 }} /> Your Model
+              </>
+            )}
           </div>
+
+          {userPrediction && (
+            <div className={`user-model-banner${visiblePrediction ? '' : ' is-hidden-layer'}`}>
+              {visiblePrediction ? (
+                <span>
+                  <strong>Your model</strong> · {userPrediction.district} {userPrediction.prediction.year} ·{' '}
+                  {userPrediction.prediction.polygonCount.toLocaleString()} patches ·{' '}
+                  {Math.round(userPrediction.prediction.totalAreaHa).toLocaleString()} ha ·{' '}
+                  {userPrediction.metrics.accuracy == null
+                    ? 'accuracy n/a'
+                    : `${(userPrediction.metrics.accuracy * 100).toFixed(1)}% accuracy`}
+                </span>
+              ) : (
+                <span>
+                  Your model result for <strong>{userPrediction.district} {userPrediction.prediction.year}</strong>{' '}
+                  is hidden here — switch back to that district and season to see it.
+                </span>
+              )}
+              <button type="button" onClick={() => setCsvModalOpen(true)}>Details</button>
+              <button type="button" onClick={() => setUserPrediction(null)}>Clear</button>
+            </div>
+          )}
         </div>
 
         <Sidebar
@@ -299,6 +362,24 @@ export default function App() {
         stats={stats}
         loading={statsLoading}
         error={statsError}
+      />
+
+      <UploadCsvModal
+        open={csvModalOpen}
+        onClose={() => setCsvModalOpen(false)}
+        district={selectedDistrict}
+        districtFeature={selectedDistrictFeature}
+        year={year}
+        eeAuthenticated={eeAuthenticated}
+        onSignIn={handleSignIn}
+        signingIn={eeSigningIn}
+        onResult={(res) =>
+          // __key forces react-leaflet to rebuild the GeoJSON layer; it will
+          // not diff a changed `data` prop on its own.
+          setUserPrediction({ ...res, geojson: { ...res.geojson, __key: String(Date.now()) } })
+        }
+        onClear={() => setUserPrediction(null)}
+        result={userPrediction}
       />
 
       <footer className="app-footer">
