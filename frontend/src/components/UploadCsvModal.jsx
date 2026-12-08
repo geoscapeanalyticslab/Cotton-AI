@@ -5,6 +5,7 @@ import {
   parseTrainingCsv,
   stratifiedSplit,
   MIN_PER_CLASS,
+  MIN_TOTAL,
 } from '../ml/csv';
 import { runCottonClassification, DEFAULTS, resolveSeasonWindows } from '../ee/classify';
 
@@ -40,6 +41,7 @@ export default function UploadCsvModal({
   onClose,
   district,
   districtFeature,
+  districts,
   year,
   eeAuthenticated,
   onSignIn,
@@ -49,7 +51,7 @@ export default function UploadCsvModal({
   result,
 }) {
   const [fileName, setFileName] = useState(null);
-  const [parsed, setParsed] = useState(null);
+  const [rawText, setRawText] = useState(null);
   const [parseError, setParseError] = useState(null);
   const [dragging, setDragging] = useState(false);
 
@@ -81,6 +83,21 @@ export default function UploadCsvModal({
     if (open && dialogRef.current) dialogRef.current.focus();
   }, [open]);
 
+  // Derived, not stored: changing the district on the dashboard re-runs the
+  // containment check against the new boundary without a re-upload.
+  const parsed = useMemo(() => {
+    if (!rawText) return null;
+    try {
+      return parseTrainingCsv(rawText, {
+        districtName: district,
+        districtFeature,
+        districts,
+      });
+    } catch {
+      return null;
+    }
+  }, [rawText, district, districtFeature, districts]);
+
   const split = useMemo(() => {
     if (!parsed?.points?.length) return null;
     return stratifiedSplit(parsed.points, trainPct / 100, Number(seed) || 0);
@@ -99,24 +116,17 @@ export default function UploadCsvModal({
     setFileName(file.name);
 
     if (file.size > 8 * 1024 * 1024) {
-      setParsed(null);
+      setRawText(null);
       setParseError('That file is larger than 8 MB. Training sets are usually a few hundred rows.');
       return;
     }
 
     const reader = new FileReader();
     reader.onerror = () => {
-      setParsed(null);
+      setRawText(null);
       setParseError('The file could not be read.');
     };
-    reader.onload = () => {
-      try {
-        setParsed(parseTrainingCsv(String(reader.result || '')));
-      } catch (err) {
-        setParsed(null);
-        setParseError(err?.message || 'The file could not be parsed as CSV.');
-      }
-    };
+    reader.onload = () => setRawText(String(reader.result || ''));
     reader.readAsText(file);
   }, []);
 
@@ -234,8 +244,9 @@ export default function UploadCsvModal({
               <span className="csv-step-num">2</span>
               <div>
                 <strong>Collect your points in the field</strong> with a phone or handheld GPS,
-                in decimal degrees (WGS84). You need both classes; 30 or more of each, spread
-                across the district, gives a model worth trusting.
+                in decimal degrees (WGS84). You need both classes and at least {MIN_TOTAL}{' '}
+                points in total; 30 or more of each, spread across the district, gives a model
+                worth trusting.
               </div>
             </li>
             <li>
@@ -243,7 +254,8 @@ export default function UploadCsvModal({
               <div>
                 <strong>Upload it back here,</strong> choose how much of it to hold back for
                 testing, and run the model. The held-back points are never used for training,
-                so the accuracy you see is an honest one.
+                so the accuracy you see is an honest one. <strong>One district per file</strong> —
+                every point must sit inside {district} District, and only {district} is mapped.
               </div>
             </li>
           </ol>
@@ -301,6 +313,13 @@ export default function UploadCsvModal({
                     {num(parsed.rejectedRows.length)} rows skipped
                   </span>
                 )}
+                <span
+                  className={`csv-chip ${parsed.counts.outsideDistrict ? 'csv-chip-bad' : 'csv-chip-ok'}`}
+                >
+                  {parsed.counts.outsideDistrict
+                    ? `${num(parsed.counts.outsideDistrict)} outside ${district}`
+                    : `all inside ${district}`}
+                </span>
               </div>
 
               {parsed.errors.map((e) => (
@@ -309,6 +328,21 @@ export default function UploadCsvModal({
               {parsed.warnings.map((w) => (
                 <div key={w} className="csv-alert csv-alert-warn">{w}</div>
               ))}
+              {parsed.strayRows.length > 0 && (
+                <details className="csv-rejected">
+                  <summary>
+                    Which {parsed.strayRows.length} point(s) fall outside {district} District
+                  </summary>
+                  <ul>
+                    {parsed.strayRows.slice(0, 25).map((r) => (
+                      <li key={`stray-${r.line}`}>
+                        Line {r.line}: {r.district ? `in ${r.district} District` : 'outside every Sindh district'}
+                      </li>
+                    ))}
+                    {parsed.strayRows.length > 25 && <li>…and {parsed.strayRows.length - 25} more</li>}
+                  </ul>
+                </details>
+              )}
               {parsed.rejectedRows.length > 0 && (
                 <details className="csv-rejected">
                   <summary>Why {parsed.rejectedRows.length} row(s) were skipped</summary>
@@ -409,6 +443,12 @@ export default function UploadCsvModal({
                   consistent with the district statistics shown elsewhere on this dashboard.
                 </span>
               </label>
+
+              <p className="csv-hint">
+                Cotton is mapped for <strong>{district} District</strong> only — the classifier
+                is trained, applied and clipped to that boundary. To map another district,
+                select it on the dashboard and upload that district&apos;s points.
+              </p>
 
               {seasonInfo.windows.length < 3 && (
                 <div className="csv-alert csv-alert-warn">
@@ -562,7 +602,7 @@ export default function UploadCsvModal({
           )}
           {!progress && !parsed && (
             <span className="csv-hint">
-              Need at least {MIN_PER_CLASS} cotton and {MIN_PER_CLASS} non-cotton points.
+              Need {MIN_TOTAL}+ points ({MIN_PER_CLASS}+ of each class), all inside {district} District.
             </span>
           )}
           <div className="csv-footer-actions">

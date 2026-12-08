@@ -41,10 +41,26 @@ delimiters are all accepted. Common header spellings (`lat`, `lon`, `lng`, `x`,
 `y`) are recognised, and the `class` column accepts `1`/`0` or words such as
 `cotton`/`non_cotton`.
 
-`class = 1` means cotton; `class = 0` means anything else. Both classes are
-required — a one-class upload is rejected, because a classifier with no
-counter-examples labels everything cotton. The hard minimum is 5 points per
-class; the dialog nudges toward 30+.
+`class = 1` means cotton; `class = 0` means anything else.
+
+### Limits enforced before anything reaches Earth Engine
+
+| Rule | Why |
+|---|---|
+| **One district per file.** Every point must fall inside the district selected on the dashboard | The model is trained, applied and clipped to that one boundary, so a point from elsewhere trains on ground the map will never cover |
+| **At least 15 usable points** (`MIN_TOTAL`) | Below that, an accuracy figure is meaningless |
+| **At least 5 of each class** (`MIN_PER_CLASS`) | A one-class upload makes a classifier that labels everything cotton |
+
+Containment is tested in the browser with a ray-casting point-in-polygon
+(`pointInGeometry`, holes handled) against the district GeoJSON the dashboard
+has already loaded — no extra request. A stray point is a **blocking** error,
+not a warning, and the message names the district it actually landed in
+(`districtOfPoint`) so the user can switch the dashboard or split the file.
+Points outside every Sindh district are reported as a likely swapped
+latitude/longitude.
+
+Validation is derived state, so changing the district on the dashboard
+re-checks the loaded file against the new boundary without a re-upload.
 
 ### Model
 
@@ -65,6 +81,10 @@ The composite is deliberately **not** `unmask`ed: a training point with no
 clear pixel is dropped by `sampleRegions` rather than trained on a fabricated
 value, which is what the "no imagery at your points" error relies on. The
 dialog reports how many of the requested points actually survived sampling.
+
+Prediction is confined to the selected district: `filterBounds`, `clip` and
+`reduceToVectors(geometry: district)` all take the same boundary, so no polygon
+is ever drawn outside it.
 
 Results are shown as purple polygons on the map and can be downloaded as
 GeoJSON. They are held in React state only — switching district or season hides

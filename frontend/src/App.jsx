@@ -369,6 +369,7 @@ export default function App() {
         onClose={() => setCsvModalOpen(false)}
         district={selectedDistrict}
         districtFeature={selectedDistrictFeature}
+        districts={districts}
         year={year}
         eeAuthenticated={eeAuthenticated}
         onSignIn={handleSignIn}

@@ -1379,3 +1379,14 @@
   .csv-footer-actions { margin-left: 0; }
   .csv-footer-actions .csv-btn { flex: 1; }
 }
+
+.csv-chip-ok {
+  color: var(--status-good);
+  border-color: color-mix(in srgb, var(--status-good) 50%, transparent);
+  background: color-mix(in srgb, var(--status-good) 14%, transparent);
+}
+.csv-chip-bad {
+  color: var(--status-critical);
+  border-color: color-mix(in srgb, var(--status-critical) 50%, transparent);
+  background: color-mix(in srgb, var(--status-critical) 14%, transparent);
+}

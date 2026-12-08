@@ -15,8 +15,12 @@ export const SINDH_BOUNDS = { minLat: 23.0, maxLat: 28.8, minLon: 66.3, maxLon: 
 
 export const TEMPLATE_FILENAME = 'cotton-ai-training-template.csv';
 
-/** Hard minimum points per class, and the sample size we nudge users toward. */
+/**
+ * Hard minimums, and the sample size we nudge users toward.
+ * A run needs MIN_TOTAL points overall AND MIN_PER_CLASS of each class.
+ */
 export const MIN_PER_CLASS = 5;
+export const MIN_TOTAL = 15;
 export const RECOMMENDED_TOTAL = 60;
 
 /** Accepted spellings for each column, lower-cased and stripped of spaces. */
@@ -50,8 +54,10 @@ const TEMPLATE_HEADER_NOTES = [
   '# 1. Collect GPS points in the field (phone GPS, handheld GPS or Google Maps).',
   '# 2. One row per point. Keep decimal degrees (WGS84), e.g. 26.214350 / 69.049970.',
   '# 3. class = 1 for cotton, class = 0 for anything that is NOT cotton.',
-  '# 4. You need BOTH classes. Aim for 30+ points per class, spread across the district.',
-  '# 5. Delete these comment lines and the example rows before uploading.',
+  '# 4. You need BOTH classes, and at least 15 points in total (aim for 30+ per class).',
+  '# 5. ONE DISTRICT PER FILE. Every point must fall inside the district selected',
+  '#    on the dashboard. Points from another district are rejected.',
+  '# 6. Delete these comment lines and the example rows before uploading.',
   '#',
 ];
 
@@ -84,6 +90,81 @@ export function downloadTextFile(text, filename, mime = 'text/plain;charset=utf-
   document.body.removeChild(a);
   // Revoking immediately can cancel the download in some browsers.
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ── Geometry: which district is a point in? ─────────────────────────────
+//
+// Cotton AI classifies one district at a time, so every uploaded point has to
+// fall inside the district currently selected on the dashboard. These helpers
+// answer that in the browser, before anything is sent to Earth Engine.
+
+/** Ray-casting test against a single linear ring. */
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    const intersects =
+      yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+/** Inside the outer ring and outside every hole. */
+function pointInPolygonCoords(lon, lat, polygon) {
+  if (!polygon?.length || !pointInRing(lon, lat, polygon[0])) return false;
+  for (let i = 1; i < polygon.length; i += 1) {
+    if (pointInRing(lon, lat, polygon[i])) return false;
+  }
+  return true;
+}
+
+/** Works for Polygon and MultiPolygon geometries, and for a Feature. */
+export function pointInGeometry(lon, lat, geojson) {
+  if (!geojson) return false;
+  const geometry = geojson.type === 'Feature' ? geojson.geometry : geojson;
+  if (!geometry) return false;
+  if (geometry.type === 'Polygon') return pointInPolygonCoords(lon, lat, geometry.coordinates);
+  if (geometry.type === 'MultiPolygon') {
+    return geometry.coordinates.some((poly) => pointInPolygonCoords(lon, lat, poly));
+  }
+  return false;
+}
+
+function featureName(feature) {
+  return feature?.properties?.district_name || feature?.properties?.ADM2_NAME || null;
+}
+
+/** Bounding box of a Polygon/MultiPolygon, for a cheap pre-test. */
+function bboxOf(geojson) {
+  const geometry = geojson.type === 'Feature' ? geojson.geometry : geojson;
+  const polys = geometry.type === 'MultiPolygon' ? geometry.coordinates : [geometry.coordinates];
+  let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
+  for (const poly of polys) {
+    for (const [x, y] of poly[0] || []) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  return [minX, minY, maxX, maxY];
+}
+
+/**
+ * Name the district a point falls in, or null if it is in none of them.
+ * `districts` is the dashboard's Sindh districts FeatureCollection.
+ */
+export function districtOfPoint(lon, lat, districts) {
+  const features = districts?.features;
+  if (!features?.length) return null;
+  for (const feature of features) {
+    const box = feature.__bbox || (feature.__bbox = bboxOf(feature));
+    if (lon < box[0] || lon > box[2] || lat < box[1] || lat > box[3]) continue;
+    if (pointInGeometry(lon, lat, feature)) return featureName(feature);
+  }
+  return null;
 }
 
 // ── Parsing ─────────────────────────────────────────────────────────────
@@ -177,22 +258,33 @@ function parseClassValue(raw) {
 /**
  * Parse the user's CSV into validated training points.
  *
+ * One run covers one district, so when `districtFeature` is supplied every
+ * point must fall inside it. Strays are reported by line number, and named
+ * with the district they actually landed in where `districts` is available.
+ *
  * @param {string} text raw file contents
+ * @param {object} [options]
+ * @param {string} [options.districtName]    district selected on the dashboard
+ * @param {object} [options.districtFeature] its GeoJSON Feature
+ * @param {object} [options.districts]       all Sindh districts, to name strays
  * @returns {{
  *   points: Array<{id:number,lat:number,lon:number,class:number,label:string}>,
  *   errors: string[],
  *   warnings: string[],
  *   rejectedRows: Array<{line:number,reason:string}>,
- *   counts: {cotton:number, nonCotton:number, outsideSindh:number, total:number},
+ *   strayRows: Array<{line:number,district:string|null}>,
+ *   counts: {cotton:number, nonCotton:number, outsideDistrict:number, total:number},
  * }}
  */
-export function parseTrainingCsv(text) {
+export function parseTrainingCsv(text, options = {}) {
+  const { districtName = null, districtFeature = null, districts = null } = options;
   const result = {
     points: [],
     errors: [],
     warnings: [],
     rejectedRows: [],
-    counts: { cotton: 0, nonCotton: 0, outsideSindh: 0, total: 0 },
+    strayRows: [],
+    counts: { cotton: 0, nonCotton: 0, outsideDistrict: 0, total: 0 },
   };
 
   if (!text || !text.trim()) {
@@ -266,10 +358,26 @@ export function parseTrainingCsv(text) {
     }
     seen.add(key);
 
-    const outside =
-      lat < SINDH_BOUNDS.minLat || lat > SINDH_BOUNDS.maxLat ||
-      lon < SINDH_BOUNDS.minLon || lon > SINDH_BOUNDS.maxLon;
-    if (outside) result.counts.outsideSindh += 1;
+    // Outside the district the dashboard is showing? Note where it landed.
+    let outsideDistrict = false;
+    let foundIn = null;
+    if (districtFeature) {
+      outsideDistrict = !pointInGeometry(lon, lat, districtFeature);
+      if (outsideDistrict) {
+        foundIn = districts ? districtOfPoint(lon, lat, districts) : null;
+        result.counts.outsideDistrict += 1;
+        result.strayRows.push({ line: lineNumber, district: foundIn });
+      }
+    } else {
+      // No district geometry yet — fall back to a coarse Sindh bounding box.
+      outsideDistrict =
+        lat < SINDH_BOUNDS.minLat || lat > SINDH_BOUNDS.maxLat ||
+        lon < SINDH_BOUNDS.minLon || lon > SINDH_BOUNDS.maxLon;
+      if (outsideDistrict) {
+        result.counts.outsideDistrict += 1;
+        result.strayRows.push({ line: lineNumber, district: null });
+      }
+    }
 
     result.points.push({
       id,
@@ -277,7 +385,8 @@ export function parseTrainingCsv(text) {
       lon,
       class: cls,
       label: label || (cls === 1 ? 'cotton' : 'non_cotton'),
-      outsideSindh: outside,
+      outsideDistrict,
+      foundIn,
     });
     id += 1;
     if (cls === 1) result.counts.cotton += 1;
@@ -299,6 +408,11 @@ export function parseTrainingCsv(text) {
       'No non-cotton points (class = 0). Without counter-examples the model would label the whole district as cotton.'
     );
   }
+  if (result.counts.total < MIN_TOTAL) {
+    result.errors.push(
+      `Only ${result.counts.total} usable point(s). At least ${MIN_TOTAL} training samples are required.`
+    );
+  }
   if (result.counts.cotton > 0 && result.counts.cotton < MIN_PER_CLASS) {
     result.errors.push(`Only ${result.counts.cotton} cotton point(s). At least ${MIN_PER_CLASS} are needed per class.`);
   }
@@ -308,6 +422,28 @@ export function parseTrainingCsv(text) {
     );
   }
 
+  // One district per run: strays are a blocking error, not a warning, so a
+  // model is never trained on points from somewhere it will not be applied.
+  if (result.counts.outsideDistrict) {
+    const where = districtName ? `${districtName} District` : 'Sindh';
+    const elsewhere = [...new Set(result.strayRows.map((r) => r.district).filter(Boolean))];
+    const lines = result.strayRows.slice(0, 5).map((r) => r.line).join(', ');
+
+    let message =
+      `${result.counts.outsideDistrict} of ${result.counts.total} point(s) fall outside ${where} ` +
+      `(line ${lines}${result.strayRows.length > 5 ? ', …' : ''}). `;
+    if (elsewhere.length === 1) {
+      message += `They are in ${elsewhere[0]} District. Switch the dashboard to ${elsewhere[0]} and upload again, or remove those rows.`;
+    } else if (elsewhere.length > 1) {
+      message += `They are spread across ${elsewhere.join(', ')}. Cotton AI maps one district at a time — split the file by district and upload each separately.`;
+    } else if (districtName) {
+      message += 'They are outside every Sindh district — check that latitude and longitude are not swapped.';
+    } else {
+      message += 'Check that latitude and longitude are not swapped.';
+    }
+    result.errors.push(message);
+  }
+
   // ── Non-blocking warnings ────────────────────────────────────────────
   if (result.rejectedRows.length) {
     result.warnings.push(
@@ -315,11 +451,6 @@ export function parseTrainingCsv(text) {
         .slice(0, 3)
         .map((r) => r.line)
         .join(', ')}${result.rejectedRows.length > 3 ? ', …' : ''}).`
-    );
-  }
-  if (result.counts.outsideSindh) {
-    result.warnings.push(
-      `${result.counts.outsideSindh} point(s) fall outside Sindh — check that latitude and longitude are not swapped.`
     );
   }
   if (result.counts.total < RECOMMENDED_TOTAL) {
