@@ -49,7 +49,7 @@ function SindhHistorySection({ sindhHistory, sindhHistoryError, year }) {
                     {selectedPoint.yield_kg_ha.toFixed(1)} {sindhHistory.unit_yield}
                   </span>
                   <span className="sindh-history-selected-area">
-                    Area under cotton: {selectedPoint.area_000_ha.toFixed(1)} {sindhHistory.unit_area}
+                    Area under cotton: {selectedPoint.area_000_ha.toFixed(1)} thousand ha
                   </span>
                 </>
               ) : (
@@ -107,18 +107,16 @@ export default function YieldPanel({
         {yieldData && !loading && !error && (
           <>
             <section className="stat-grid">
-              <StatCard
-                label={`Official District Yield (${yieldData.district_yield.season ?? '—'} Season)`}
-                value={yieldData.district_yield.value}
-                unit={yieldData.district_yield.unit}
-                accent="var(--color-primary)"
-                sub={
-                  yieldData.district_yield.value !== null
-                    ? undefined
-                    : 'No official figure configured yet for this district'
-                }
-                source={`PCCC/PBS ${yieldData.district_yield.season ?? ''}`.trim()}
-              />
+              {/* Shown only once a published figure is entered in district_yield.json */}
+              {yieldData.district_yield.value != null && (
+                <StatCard
+                  label={`Official District Yield (${yieldData.district_yield.season} Season)`}
+                  value={yieldData.district_yield.value}
+                  unit={yieldData.district_yield.unit}
+                  accent="var(--color-primary)"
+                  source={`PCCC/PBS ${yieldData.district_yield.season}`}
+                />
+              )}
               <StatCard
                 label="In-Season NDVI Estimate"
                 value={fmt(yieldData.ndvi_estimate.ndvi)}

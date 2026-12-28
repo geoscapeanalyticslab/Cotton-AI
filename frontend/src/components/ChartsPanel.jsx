@@ -43,7 +43,7 @@ export default function ChartsPanel({ selected, stats, loading, error }) {
         <TemperatureChart monthly={stats.monthly} />
       </div>
       <div className="chart-panel">
-        <h3>Monthly rainfall (CHIRPS)</h3>
+        <h3>Monthly rainfall, mm (CHIRPS)</h3>
         <RainfallChart monthly={stats.monthly} />
       </div>
       <div className="chart-panel">

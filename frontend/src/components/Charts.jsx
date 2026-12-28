@@ -73,7 +73,7 @@ export function RainfallChart({ monthly }) {
       <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
         <CartesianGrid {...gridProps} />
         <XAxis dataKey="label" {...axisProps} />
-        <YAxis {...axisProps} width={40} unit="mm" />
+        <YAxis {...axisProps} width={40} />
         <Tooltip content={<ChartTooltip formatter={(v) => `${v.toFixed(1)} mm`} />} cursor={{ fill: 'var(--surface-2)' }} />
         <Bar dataKey="precip_mm" name="Rainfall (CHIRPS)" fill="var(--series-rain)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
