@@ -154,14 +154,15 @@ export default function MapView({
           style={(feature) => districtStyle(feature, selectedDistrict)}
           onEachFeature={(feature, layer) => {
             const name = feature.properties.district_name || feature.properties.ADM2_NAME;
-            const totalAgri = feature.properties.total_agri_fields || 'N/A';
-            const cotton2026 = feature.properties.cotton_fields_2026 || 'N/A';
+            const cropland = feature.properties.total_agri_area_ha;
+            const cotton2023 = feature.properties.cotton_area_ha_2023;
+            const ha = (v) => (v == null ? 'N/A' : `${Math.round(v).toLocaleString()} ha`);
 
             layer.bindTooltip(
               `<div class="district-tooltip">
                 <strong>${name} District</strong><br/>
-                <span class="tooltip-sub">Total Agri Fields: ${totalAgri.toLocaleString ? totalAgri.toLocaleString() : totalAgri}</span><br/>
-                <span class="tooltip-sub">Cotton Fields (2026): ${cotton2026.toLocaleString ? cotton2026.toLocaleString() : cotton2026}</span>
+                <span class="tooltip-sub">Cropland: ${ha(cropland)}</span><br/>
+                <span class="tooltip-sub">Mapped cotton (2023): ${ha(cotton2023)}</span>
               </div>`,
               { sticky: true, opacity: 0.95 }
             );

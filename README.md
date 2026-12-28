@@ -1,6 +1,6 @@
 # Cotton-AI — Sindh Cotton Dashboard
 
-Live map of 21 Sindh districts and 600 cotton fields, with climate and NDVI
+Live map of 21 Sindh districts and 905 sample cotton fields mapped for 2023, with climate and NDVI
 queries run **in the browser, against the user's own Earth Engine account**.
 
 **Live site:** https://geoscapeanalyticslab.github.io/Cotton-AI/
@@ -9,13 +9,29 @@ queries run **in the browser, against the user's own Earth Engine account**.
 
 | Layer | Source |
 |---|---|
-| Districts, fields, historical yield | Precomputed GeoJSON/JSON in `docs/data/` |
+| Districts, 2023 cotton area and sample fields, province yield history | Precomputed GeoJSON/JSON in `docs/data/` |
 | Climate (ERA5-Land, CHIRPS) | Earth Engine JS API, queried live after sign-in |
 | NDVI percentiles | Sentinel-2 SR, queried live after sign-in |
 
 Sign-in uses the Google Identity Services **token flow**
 (`google.accounts.oauth2.initTokenClient`), so there is no backend and no client
 secret. The token is passed straight to `ee.data.setAuthToken()`.
+
+## The 2023 cotton map
+
+One k-means model (k = 20) is trained on AlphaEarth 2023 embeddings for the
+whole province, and the cluster that passes a Sentinel-2 phenology rule
+(cluster 13) is taken as cotton. It replaces an earlier version that clustered
+each district separately and missed cotton in Sanghar and Khairpur.
+
+1. `gee/01_export_clusters_sindh_2023.js` exports the cluster map.
+2. `gee/02_sample_fields_2023.js` draws the sample fields.
+3. `python build_2023_layers.py` writes `docs/data/` from `data_sources/`.
+
+Across 17 district units, mapped and official 2023–24 areas agree with
+r = 0.90 and RMSE 17.3 thousand ha; the Sindh total is 17% too low. Only 2023 is
+mapped, so the app shows no cotton area for other seasons. The `precompute_*`
+and `fix_timedout_*` scripts and `skills.js` belong to the earlier version.
 
 ## Upload your CSV — train the model on your own points
 
@@ -162,9 +178,9 @@ generated and git-ignored — edit the files under `docs/data/` instead.
 | File | Purpose |
 |---|---|
 | `docs/data/sindh_districts.geojson` | 21 district boundaries (simplified, ~0.9 MB) |
-| `docs/data/fields/<district>.geojson` | 60 cotton-field polygons per district, loaded only when that district is selected |
-| `docs/data/field_points.json` | 600 field centroids used for the live NDVI percentile |
-| `docs/data/sindh_district_stats.json` | Per-district cropland/cotton area and yield history |
+| `docs/data/fields/<district>.geojson` | Up to 60 randomly sampled cotton patches (3–50 ha) per district, loaded only when that district is selected |
+| `docs/data/field_points.json` | 905 field centroids used for the live NDVI percentile |
+| `docs/data/sindh_district_stats.json` | Per-district cropland, mapped cotton area (2023) and official area (2023–24) |
 | `docs/data/sindh_cotton_yield_history.json` | Province-level cotton yield trend |
 
 Field geometry is deliberately split per district: loading the whole province

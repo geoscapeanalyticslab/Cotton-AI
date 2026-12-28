@@ -10,7 +10,7 @@ import { evaluate, nextFrame } from './evaluate';
 
 const CS_BAND = 'cs_cdf';
 const CLEAR_THRESHOLD = 0.60;
-// 600 fields in batches of 150 → 4 requests. Bigger batches mean fewer
+// 905 fields in batches of 150 → 7 requests. Bigger batches mean fewer
 // repeated composites; the reduce is still spread across tiles with tileScale.
 const BATCH_SIZE = 150;
 
@@ -49,7 +49,7 @@ function toEePoint(ee, point) {
 /**
  * Compute mean peak-window NDVI for every mapped field.
  *
- * Uses the field centroids (600 points) rather than the full polygons: each
+ * Uses the field centroids (905 points) rather than the full polygons: each
  * point samples the same 20 m Sentinel-2 grid, so the regional percentile is
  * preserved while the request payload stays tiny.
  *

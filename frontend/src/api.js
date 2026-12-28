@@ -31,7 +31,7 @@ async function loadStatic(name) {
 const _liveStatsCache = {};   // { [`${fid}_${year}`]: stats }
 const _liveNdviCache = {};    // { [year]: { values, inProgress, window } }
 
-// Field geometry is loaded one district at a time (60 fields each) instead of
+// Field geometry is loaded one district at a time (up to 60 fields each) instead of
 // the full 19 MB national collection. `_fieldById` lets the stats/yield path
 // find the geometry for whichever field the user has selected.
 const _fieldsCache = {};          // { [districtSlug]: FeatureCollection }
@@ -39,7 +39,7 @@ const _fieldsOrder = [];          // LRU order of loaded districts
 const _fieldById = new Map();     // field id → Feature
 const MAX_CACHED_DISTRICTS = 3;
 
-// 600 centroids (40 KB) — enough for a live NDVI percentile across every
+// 905 centroids (60 KB) — enough for a live NDVI percentile across every
 // mapped field without shipping or querying the full polygons.
 let _fieldPointsRef = null;
 
@@ -125,7 +125,7 @@ function districtSlug(name) {
 
 /**
  * Cotton-field polygons for one district. Files live in `data/fields/` and
- * are 0.5–2.3 MB each, so the map stays responsive instead of parsing the
+ * are under 150 KB each, so the map stays responsive instead of parsing the
  * 19 MB province-wide collection up front.
  */
 export async function fetchFields(districtName) {

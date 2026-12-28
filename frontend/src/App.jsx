@@ -39,7 +39,7 @@ export default function App() {
 
   const [selectedDistrict, setSelectedDistrict] = useState('Sanghar');
   const [selectedId, setSelectedId] = useState(null);
-  const [year, setYear] = useState(2026);
+  const [year, setYear] = useState(2023);
 
   const [currentDistrictStats, setCurrentDistrictStats] = useState(null);
 
@@ -96,7 +96,7 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // Load only the selected district's field polygons (0.5–2.3 MB instead of
+  // Load only the selected district's field polygons (under 150 KB instead of
   // the 19 MB province-wide file), so the map is usable immediately.
   useEffect(() => {
     if (!selectedDistrict) {
@@ -226,12 +226,12 @@ export default function App() {
             </h1>
           </div>
           <span className="app-subtitle">
-            All 21 Districts of Sindh, Pakistan &middot; GEE AlphaEarth Crop Classification & 2018–2026 Trends
+            All 21 Districts of Sindh, Pakistan &middot; AlphaEarth cotton map (2023) with live climate and NDVI, 2018–2026
           </span>
         </div>
         <div className="app-header-actions">
           {districts && <span className="field-count">{districts.features.length} Districts</span>}
-          {fieldPoints && <span className="field-count">{fieldPoints.length} Mapped Fields</span>}
+          {fieldPoints && <span className="field-count">{fieldPoints.length} Sample Fields</span>}
           {eeLiveStatus && (
             <span className="ee-live-status" title={eeLiveStatus}>
               <span className="ee-live-spinner" />
@@ -313,7 +313,7 @@ export default function App() {
           />
           <div className="map-legend">
             <span className="legend-swatch legend-swatch-district" /> Sindh District Boundary
-            <span className="legend-swatch legend-swatch-field" style={{ marginLeft: 12 }} /> Cotton Field Polygon (Zoom In)
+            <span className="legend-swatch legend-swatch-field" style={{ marginLeft: 12 }} /> Sample Cotton Field, 2023 (Zoom In)
             {visiblePrediction && (
               <>
                 <span className="legend-swatch legend-swatch-user" style={{ marginLeft: 12 }} /> Your Model

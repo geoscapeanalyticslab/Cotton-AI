@@ -3,6 +3,8 @@ import StatCard from './StatCard';
 
 const EARLIEST_YEAR = 2018;
 const CURRENT_YEAR = 2026;
+/** The only season with a cotton map; other years have live climate/NDVI only. */
+const MAPPED_YEAR = 2023;
 const YEARS = Array.from({ length: CURRENT_YEAR - EARLIEST_YEAR + 1 }, (_, i) => CURRENT_YEAR - i);
 
 const SOURCE_ERA5 = 'ECMWF ERA5-Land Daily Aggregated';
@@ -46,7 +48,7 @@ export default function Sidebar({
             <div className="sidebar-eyebrow">Cotton Field #{selected.id}</div>
             <h2>{selected.district} District</h2>
             <div className="sidebar-meta">
-              {selected.area_ha?.toLocaleString()} ha &middot; unsupervised cluster {selected.cluster}
+              {selected.area_ha?.toLocaleString()} ha &middot; mapped as cotton in 2023
             </div>
             {formatCoord(selected.centroid_lat, selected.centroid_lon) && (
               <div className="sidebar-meta sidebar-coord tabular">
@@ -59,7 +61,7 @@ export default function Sidebar({
             <select value={year} onChange={(e) => onYearChange(Number(e.target.value))}>
               {YEARS.map((y) => (
                 <option key={y} value={y}>
-                  Apr&ndash;Nov {y} {y === CURRENT_YEAR ? '(2026 forecast)' : ''}
+                  Apr&ndash;Nov {y}
                 </option>
               ))}
             </select>
@@ -153,7 +155,8 @@ export default function Sidebar({
   }
 
   // Mode 2: A District is selected
-  const activeYearData = districtStats?.years?.find((y) => y.year === year) || districtStats?.years?.[districtStats.years.length - 1];
+  const activeYearData = districtStats?.years?.find((y) => y.year === year);
+  const isMapped = activeYearData?.status === 'mapped';
 
   return (
     <aside className="sidebar">
@@ -170,7 +173,7 @@ export default function Sidebar({
           <select value={year} onChange={(e) => onYearChange(Number(e.target.value))}>
             {YEARS.map((y) => (
               <option key={y} value={y}>
-                {y} {y === 2022 ? '(Floods)' : y === CURRENT_YEAR ? '(Forecast)' : ''}
+                {y} {y === 2022 ? '(Floods)' : y === MAPPED_YEAR ? '(Mapped)' : ''}
               </option>
             ))}
           </select>
@@ -179,46 +182,48 @@ export default function Sidebar({
 
       <section className="stat-grid">
         <StatCard
-          label="Total Agricultural Fields"
-          value={districtStats?.total_agri_fields?.toLocaleString()}
-          unit="fields"
+          label="Cropland"
+          value={districtStats?.total_agri_area_ha?.toLocaleString()}
+          unit="ha"
           accent="#3b82f6"
           source="ESA WorldCover v200 (Class 40)"
         />
         <StatCard
-          label={`Cotton Fields (${year})`}
-          value={activeYearData?.cotton_fields?.toLocaleString()}
-          unit="fields"
-          accent="#1baf7a"
-          sub={`${activeYearData?.cotton_pct}% of total cropland`}
-          source="GEE AlphaEarth Unsupervised K-means"
-        />
-        <StatCard
-          label={`Cotton Area (${year})`}
+          label={`Mapped Cotton Area (${year})`}
           value={activeYearData?.cotton_area_ha?.toLocaleString()}
           unit="ha"
           accent="var(--color-primary)"
-          source="Vectorized Satellite Classification"
+          sub={isMapped ? `${activeYearData.cotton_pct}% of cropland` : `Not mapped. Select ${MAPPED_YEAR} to see the cotton map.`}
+          source="AlphaEarth embeddings, province-wide k-means"
         />
         <StatCard
-          label={`District Yield (${year})`}
-          value={activeYearData?.yield_kg_ha}
-          unit="kg/ha"
+          label="Official Cotton Area (2023–24)"
+          value={districtStats?.official_2023_24?.area_ha?.toLocaleString()}
+          unit="ha"
           accent="#d97706"
-          source="PCCC / PBS Published Statistics"
+          sub={districtStats?.official_2023_24?.note}
+          source="MNFSR, Crops Area & Production (District Wise) 2024–25"
+        />
+        <StatCard
+          label="Sample Fields on Map (2023)"
+          value={districtStats?.sample_fields?.toLocaleString()}
+          unit="fields"
+          accent="#1baf7a"
+          sub="Random sample of mapped patches of 3–50 ha"
+          source="Vectorized 2023 cotton map"
         />
       </section>
 
       <div className="sidebar-hint-box">
-        💡 <strong>Zoom in on the map</strong> to reveal individual cotton field polygons and click any polygon for real-time climate data.
+        💡 <strong>Zoom in on the map</strong> to reveal sample cotton fields mapped in 2023, and click one for its climate and NDVI in any season.
       </div>
 
       <footer className="sidebar-footer">
         <div className="source-tag">
-          <strong>Data Sources:</strong> FAO GAUL 2015 &middot; ESA WorldCover &middot; GEE AlphaEarth &middot; PCCC/PBS
+          <strong>Data Sources:</strong> FAO GAUL 2015 &middot; ESA WorldCover &middot; GEE AlphaEarth &middot; MNFSR
         </div>
         <div className="data-notice-box warning-notice">
-          ⚠️ <strong>Transparency Notice:</strong> Historical district yields (2018–2024) reflect published PBS/PCCC figures. 2025–2026 field counts & yields are unsupervised model estimates.
+          ⚠️ <strong>Transparency Notice:</strong> Cotton was mapped for 2023 only, without field data. Across 17 district units the map agrees with official areas at r = 0.90, but it underestimates cotton in lower Sindh (Mirpur Khas, Umerkot, Badin) and overestimates it in Naushahro Feroze and Sukkur. Treat single-district areas as estimates.
         </div>
       </footer>
     </aside>

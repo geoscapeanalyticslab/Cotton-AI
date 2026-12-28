@@ -1,6 +1,6 @@
 import StatCard from './StatCard';
 import { SindhYieldHistoryChart } from './Charts';
-import { ResponsiveContainer, ComposedChart, Bar, Line, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
+import { ResponsiveContainer, ComposedChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
 
 function fmt(v, digits = 3) {
   if (v === null || v === undefined || Number.isNaN(v)) return null;
@@ -147,30 +147,36 @@ export default function YieldPanel({
   }
 
   // Option B: District is selected
-  const yearsData = districtStats?.years || [];
+  const mapped = districtStats?.years?.find((y) => y.status === 'mapped');
+  const official = districtStats?.official_2023_24;
+  const comparison = [
+    { name: 'Mapped 2023', area: mapped?.cotton_area_ha ?? null },
+    { name: 'Official 2023–24', area: official?.area_ha ?? null },
+  ];
 
   return (
     <aside className="yield-panel">
       <div className="sidebar-header">
         <div>
-          <div className="sidebar-eyebrow">District Agriculture (2018–2026)</div>
+          <div className="sidebar-eyebrow">District Cotton Area</div>
           <h2>{selectedDistrict || 'Sanghar'} District</h2>
         </div>
       </div>
 
       <div className="district-panel-compact">
-        <h4 className="chart-title">Cotton Fields Trend (2018–2026)</h4>
-        {yearsData.length > 0 && (
+        <h4 className="chart-title">Mapped and Official Cotton Area (ha)</h4>
+        {mapped && (
           <ResponsiveContainer width="100%" height={160}>
-            <ComposedChart data={yearsData} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
+            <ComposedChart data={comparison} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
               <CartesianGrid stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="year" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
-              <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} width={36} />
-              <Tooltip cursor={{ fill: 'var(--surface-2)' }} />
-              <Bar dataKey="cotton_fields" name="Cotton Fields" fill="#1baf7a" radius={[3, 3, 0, 0]} />
+              <XAxis dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} />
+              <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} width={52} tickFormatter={(v) => v.toLocaleString()} />
+              <Tooltip cursor={{ fill: 'var(--surface-2)' }} formatter={(v) => `${Number(v).toLocaleString()} ha`} />
+              <Bar dataKey="area" name="Cotton area" fill="#1baf7a" radius={[3, 3, 0, 0]} barSize={48} />
             </ComposedChart>
           </ResponsiveContainer>
         )}
+        {official?.note && <div className="sidebar-meta">{official.note}</div>}
       </div>
 
       <SindhHistorySection sindhHistory={sindhHistory} sindhHistoryError={sindhHistoryError} year={year} />

@@ -1,2816 +1,1409 @@
 {
-  "Hyderabad": {
-    "district_name": "Hyderabad",
-    "province": "Sindh",
-    "total_agri_area_ha": 358731.3,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 6328.7,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 61,
-        "cotton_area_ha": 6518.6,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 57,
-        "cotton_area_ha": 6075.6,
-        "cotton_pct": 1.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 58,
-        "cotton_area_ha": 6202.1,
-        "cotton_pct": 1.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 37,
-        "cotton_area_ha": 3923.8,
-        "cotton_pct": 1.1,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 6328.7,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 56,
-        "cotton_area_ha": 5949.0,
-        "cotton_pct": 1.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 58,
-        "cotton_area_ha": 6138.8,
-        "cotton_pct": 1.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 358731.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 6392.0,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+ "Hyderabad": {
+  "district_name": "Hyderabad",
+  "province": "Sindh",
+  "total_agri_area_ha": 358731.3,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 75220,
+   "note": "Sum of Hyderabad, Matiari, Tando Allahyar and Tando Muhammad Khan"
   },
-  "Larkana": {
-    "district_name": "Larkana",
-    "province": "Sindh",
-    "total_agri_area_ha": 436852.8,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 436852.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 38690,
+    "cotton_pct": 10.8,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Larkana": {
+  "district_name": "Larkana",
+  "province": "Sindh",
+  "total_agri_area_ha": 436852.8,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 1420,
+   "note": "Sum of Larkana and Kambar Shahdadkot"
   },
-  "Mirpur Khas": {
-    "district_name": "Mirpur Khas",
-    "province": "Sindh",
-    "total_agri_area_ha": 177143.4,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 60,
-        "cotton_area_ha": 5145.6,
-        "cotton_pct": 2.9,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 61,
-        "cotton_area_ha": 5300.0,
-        "cotton_pct": 3.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 57,
-        "cotton_area_ha": 4939.8,
-        "cotton_pct": 2.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 58,
-        "cotton_area_ha": 5042.7,
-        "cotton_pct": 2.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 37,
-        "cotton_area_ha": 3190.3,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 60,
-        "cotton_area_ha": 5145.6,
-        "cotton_pct": 2.9,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 56,
-        "cotton_area_ha": 4836.9,
-        "cotton_pct": 2.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 58,
-        "cotton_area_ha": 4991.2,
-        "cotton_pct": 2.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 177143.4,
-        "cotton_fields": 60,
-        "cotton_area_ha": 5197.1,
-        "cotton_pct": 2.9,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 5440,
+    "cotton_pct": 1.2,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Mirpur Khas": {
+  "district_name": "Mirpur Khas",
+  "province": "Sindh",
+  "total_agri_area_ha": 177143.4,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 38230,
+   "note": null
   },
-  "Sukkur": {
-    "district_name": "Sukkur",
-    "province": "Sindh",
-    "total_agri_area_ha": 144021.7,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 60,
-        "cotton_area_ha": 5153.9,
-        "cotton_pct": 3.6,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 61,
-        "cotton_area_ha": 5308.5,
-        "cotton_pct": 3.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 57,
-        "cotton_area_ha": 4947.7,
-        "cotton_pct": 3.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 58,
-        "cotton_area_ha": 5050.8,
-        "cotton_pct": 3.5,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 37,
-        "cotton_area_ha": 3195.4,
-        "cotton_pct": 2.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 60,
-        "cotton_area_ha": 5153.9,
-        "cotton_pct": 3.6,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 56,
-        "cotton_area_ha": 4844.7,
-        "cotton_pct": 3.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 58,
-        "cotton_area_ha": 4999.3,
-        "cotton_pct": 3.5,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 144021.7,
-        "cotton_fields": 60,
-        "cotton_area_ha": 5205.4,
-        "cotton_pct": 3.6,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 7970,
+    "cotton_pct": 4.5,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Sukkur": {
+  "district_name": "Sukkur",
+  "province": "Sindh",
+  "total_agri_area_ha": 144021.7,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 27980,
+   "note": null
   },
-  "Badin": {
-    "district_name": "Badin",
-    "province": "Sindh",
-    "total_agri_area_ha": 460888.8,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 60,
-        "cotton_area_ha": 10611.9,
-        "cotton_pct": 2.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 61,
-        "cotton_area_ha": 10930.3,
-        "cotton_pct": 2.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 57,
-        "cotton_area_ha": 10187.4,
-        "cotton_pct": 2.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 58,
-        "cotton_area_ha": 10399.7,
-        "cotton_pct": 2.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 37,
-        "cotton_area_ha": 6579.4,
-        "cotton_pct": 1.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 60,
-        "cotton_area_ha": 10611.9,
-        "cotton_pct": 2.3,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 56,
-        "cotton_area_ha": 9975.2,
-        "cotton_pct": 2.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 58,
-        "cotton_area_ha": 10293.5,
-        "cotton_pct": 2.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 460888.8,
-        "cotton_fields": 60,
-        "cotton_area_ha": 10718.0,
-        "cotton_pct": 2.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 38220,
+    "cotton_pct": 26.5,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Badin": {
+  "district_name": "Badin",
+  "province": "Sindh",
+  "total_agri_area_ha": 460888.8,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 18950,
+   "note": null
   },
-  "Dadu": {
-    "district_name": "Dadu",
-    "province": "Sindh",
-    "total_agri_area_ha": 439214.1,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 439214.1,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 1530,
+    "cotton_pct": 0.3,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Dadu": {
+  "district_name": "Dadu",
+  "province": "Sindh",
+  "total_agri_area_ha": 439214.1,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 26690,
+   "note": "Sum of Dadu and Jamshoro"
   },
-  "Ghotki": {
-    "district_name": "Ghotki",
-    "province": "Sindh",
-    "total_agri_area_ha": 271825.4,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 60,
-        "cotton_area_ha": 9601.2,
-        "cotton_pct": 3.5,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 61,
-        "cotton_area_ha": 9889.2,
-        "cotton_pct": 3.6,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 57,
-        "cotton_area_ha": 9217.2,
-        "cotton_pct": 3.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 58,
-        "cotton_area_ha": 9409.2,
-        "cotton_pct": 3.5,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 37,
-        "cotton_area_ha": 5952.7,
-        "cotton_pct": 2.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 60,
-        "cotton_area_ha": 9601.2,
-        "cotton_pct": 3.5,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 56,
-        "cotton_area_ha": 9025.1,
-        "cotton_pct": 3.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 58,
-        "cotton_area_ha": 9313.2,
-        "cotton_pct": 3.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 271825.4,
-        "cotton_fields": 60,
-        "cotton_area_ha": 9697.2,
-        "cotton_pct": 3.6,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 19940,
+    "cotton_pct": 4.5,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Ghotki": {
+  "district_name": "Ghotki",
+  "province": "Sindh",
+  "total_agri_area_ha": 271825.4,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 84970,
+   "note": null
   },
-  "Jacobabad": {
-    "district_name": "Jacobabad",
-    "province": "Sindh",
-    "total_agri_area_ha": 412827.9,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 60,
-        "cotton_area_ha": 28960.0,
-        "cotton_pct": 7.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 61,
-        "cotton_area_ha": 29828.8,
-        "cotton_pct": 7.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 57,
-        "cotton_area_ha": 27801.6,
-        "cotton_pct": 6.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 58,
-        "cotton_area_ha": 28380.8,
-        "cotton_pct": 6.9,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 37,
-        "cotton_area_ha": 17955.2,
-        "cotton_pct": 4.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 60,
-        "cotton_area_ha": 28960.0,
-        "cotton_pct": 7.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 56,
-        "cotton_area_ha": 27222.4,
-        "cotton_pct": 6.6,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 58,
-        "cotton_area_ha": 28091.2,
-        "cotton_pct": 6.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 412827.9,
-        "cotton_fields": 60,
-        "cotton_area_ha": 29249.6,
-        "cotton_pct": 7.1,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 58600,
+    "cotton_pct": 21.6,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Jacobabad": {
+  "district_name": "Jacobabad",
+  "province": "Sindh",
+  "total_agri_area_ha": 412827.9,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 0,
+   "note": "Sum of Jacobabad and Kashmore"
   },
-  "Khairpur": {
-    "district_name": "Khairpur",
-    "province": "Sindh",
-    "total_agri_area_ha": 280133.2,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 280133.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 5480,
+    "cotton_pct": 1.3,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Khairpur": {
+  "district_name": "Khairpur",
+  "province": "Sindh",
+  "total_agri_area_ha": 280133.2,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 81460,
+   "note": null
   },
-  "Malir (Karachi)": {
-    "district_name": "Malir (Karachi)",
-    "province": "Sindh",
-    "total_agri_area_ha": 20229.6,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 20229.6,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 80320,
+    "cotton_pct": 28.7,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Malir (Karachi)": {
+  "district_name": "Malir (Karachi)",
+  "province": "Sindh",
+  "total_agri_area_ha": 20229.6,
+  "mapped_year": 2023,
+  "sample_fields": 0,
+  "official_2023_24": {
+   "area_ha": null,
+   "note": "Official area for all Karachi districts together: 740 ha"
   },
-  "Naushahro Feroze": {
-    "district_name": "Naushahro Feroze",
-    "province": "Sindh",
-    "total_agri_area_ha": 223850.3,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 4071.5,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 61,
-        "cotton_area_ha": 4193.6,
-        "cotton_pct": 1.9,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 57,
-        "cotton_area_ha": 3908.6,
-        "cotton_pct": 1.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 58,
-        "cotton_area_ha": 3990.1,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 37,
-        "cotton_area_ha": 2524.3,
-        "cotton_pct": 1.1,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 4071.5,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 56,
-        "cotton_area_ha": 3827.2,
-        "cotton_pct": 1.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 58,
-        "cotton_area_ha": 3949.4,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 223850.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 4112.2,
-        "cotton_pct": 1.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 0.0,
+    "cotton_pct": 0.0,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Naushahro Feroze": {
+  "district_name": "Naushahro Feroze",
+  "province": "Sindh",
+  "total_agri_area_ha": 223850.3,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 37090,
+   "note": null
   },
-  "Shaheed Benazirabad": {
-    "district_name": "Shaheed Benazirabad",
-    "province": "Sindh",
-    "total_agri_area_ha": 263193.5,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 60,
-        "cotton_area_ha": 8783.5,
-        "cotton_pct": 3.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 61,
-        "cotton_area_ha": 9047.0,
-        "cotton_pct": 3.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 57,
-        "cotton_area_ha": 8432.2,
-        "cotton_pct": 3.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 58,
-        "cotton_area_ha": 8607.8,
-        "cotton_pct": 3.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 37,
-        "cotton_area_ha": 5445.8,
-        "cotton_pct": 2.1,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 60,
-        "cotton_area_ha": 8783.5,
-        "cotton_pct": 3.3,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 56,
-        "cotton_area_ha": 8256.5,
-        "cotton_pct": 3.1,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 58,
-        "cotton_area_ha": 8520.0,
-        "cotton_pct": 3.2,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 263193.5,
-        "cotton_fields": 60,
-        "cotton_area_ha": 8871.3,
-        "cotton_pct": 3.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 62360,
+    "cotton_pct": 27.9,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Shaheed Benazirabad": {
+  "district_name": "Shaheed Benazirabad",
+  "province": "Sindh",
+  "total_agri_area_ha": 263193.5,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 66890,
+   "note": null
   },
-  "Sanghar": {
-    "district_name": "Sanghar",
-    "province": "Sindh",
-    "total_agri_area_ha": 392886.2,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 392886.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 78160,
+    "cotton_pct": 29.7,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Sanghar": {
+  "district_name": "Sanghar",
+  "province": "Sindh",
+  "total_agri_area_ha": 392886.2,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 130950,
+   "note": null
   },
-  "Shikarpur": {
-    "district_name": "Shikarpur",
-    "province": "Sindh",
-    "total_agri_area_ha": 190116.3,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 9451.1,
-        "cotton_pct": 5.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 61,
-        "cotton_area_ha": 9734.6,
-        "cotton_pct": 5.1,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 57,
-        "cotton_area_ha": 9073.1,
-        "cotton_pct": 4.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 58,
-        "cotton_area_ha": 9262.1,
-        "cotton_pct": 4.9,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 37,
-        "cotton_area_ha": 5859.7,
-        "cotton_pct": 3.1,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 9451.1,
-        "cotton_pct": 5.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 56,
-        "cotton_area_ha": 8884.0,
-        "cotton_pct": 4.7,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 58,
-        "cotton_area_ha": 9167.6,
-        "cotton_pct": 4.8,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 190116.3,
-        "cotton_fields": 60,
-        "cotton_area_ha": 9545.6,
-        "cotton_pct": 5.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 108800,
+    "cotton_pct": 27.7,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Shikarpur": {
+  "district_name": "Shikarpur",
+  "province": "Sindh",
+  "total_agri_area_ha": 190116.3,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 290,
+   "note": null
   },
-  "Tharparkar": {
-    "district_name": "Tharparkar",
-    "province": "Sindh",
-    "total_agri_area_ha": 311396.2,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 311396.2,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 1530,
+    "cotton_pct": 0.8,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Tharparkar": {
+  "district_name": "Tharparkar",
+  "province": "Sindh",
+  "total_agri_area_ha": 311396.2,
+  "mapped_year": 2023,
+  "sample_fields": 11,
+  "official_2023_24": {
+   "area_ha": 1410,
+   "note": null
   },
-  "Thatta": {
-    "district_name": "Thatta",
-    "province": "Sindh",
-    "total_agri_area_ha": 413889.9,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 413889.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 170,
+    "cotton_pct": 0.1,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Thatta": {
+  "district_name": "Thatta",
+  "province": "Sindh",
+  "total_agri_area_ha": 413889.9,
+  "mapped_year": 2023,
+  "sample_fields": 54,
+  "official_2023_24": {
+   "area_ha": 5590,
+   "note": null
   },
-  "Umerkot": {
-    "district_name": "Umerkot",
-    "province": "Sindh",
-    "total_agri_area_ha": 172756.1,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 60,
-        "cotton_area_ha": 4216.4,
-        "cotton_pct": 2.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 61,
-        "cotton_area_ha": 4342.9,
-        "cotton_pct": 2.5,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 57,
-        "cotton_area_ha": 4047.7,
-        "cotton_pct": 2.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 58,
-        "cotton_area_ha": 4132.1,
-        "cotton_pct": 2.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 37,
-        "cotton_area_ha": 2614.2,
-        "cotton_pct": 1.5,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 60,
-        "cotton_area_ha": 4216.4,
-        "cotton_pct": 2.4,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "GEE AlphaEarth unsupervised k-means, phenology-verified",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 56,
-        "cotton_area_ha": 3963.4,
-        "cotton_pct": 2.3,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 58,
-        "cotton_area_ha": 4089.9,
-        "cotton_pct": 2.4,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 172756.1,
-        "cotton_fields": 60,
-        "cotton_area_ha": 4258.6,
-        "cotton_pct": 2.5,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 990,
+    "cotton_pct": 0.2,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Umerkot": {
+  "district_name": "Umerkot",
+  "province": "Sindh",
+  "total_agri_area_ha": 172756.1,
+  "mapped_year": 2023,
+  "sample_fields": 60,
+  "official_2023_24": {
+   "area_ha": 27900,
+   "note": null
   },
-  "Karachi Central": {
-    "district_name": "Karachi Central",
-    "province": "Sindh",
-    "total_agri_area_ha": 1.8,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 9330,
+    "cotton_pct": 5.4,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Karachi Central": {
+  "district_name": "Karachi Central",
+  "province": "Sindh",
+  "total_agri_area_ha": 1.8,
+  "mapped_year": 2023,
+  "sample_fields": 0,
+  "official_2023_24": {
+   "area_ha": null,
+   "note": "Official area for all Karachi districts together: 740 ha"
   },
-  "Karachi East": {
-    "district_name": "Karachi East",
-    "province": "Sindh",
-    "total_agri_area_ha": 713.9,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 713.9,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 0.0,
+    "cotton_pct": 0.0,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Karachi East": {
+  "district_name": "Karachi East",
+  "province": "Sindh",
+  "total_agri_area_ha": 713.9,
+  "mapped_year": 2023,
+  "sample_fields": 0,
+  "official_2023_24": {
+   "area_ha": null,
+   "note": "Official area for all Karachi districts together: 740 ha"
   },
-  "Karachi South": {
-    "district_name": "Karachi South",
-    "province": "Sindh",
-    "total_agri_area_ha": 1.8,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 1.8,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 0.0,
+    "cotton_pct": 0.0,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Karachi South": {
+  "district_name": "Karachi South",
+  "province": "Sindh",
+  "total_agri_area_ha": 1.8,
+  "mapped_year": 2023,
+  "sample_fields": 0,
+  "official_2023_24": {
+   "area_ha": null,
+   "note": "Official area for all Karachi districts together: 740 ha"
   },
-  "Karachi West": {
-    "district_name": "Karachi West",
-    "province": "Sindh",
-    "total_agri_area_ha": 5540.7,
-    "measured_year": 2023,
-    "years": [
-      {
-        "year": 2018,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2019,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2020,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2021,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2022,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2023,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "measured",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "No confident cotton cluster identified for this district in 2023 \u2014 reported as zero, not estimated",
-          "yield": "PCCC/PBS 2024-25"
-        }
-      },
-      {
-        "year": 2024,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2025,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      },
-      {
-        "year": 2026,
-        "total_agri_area_ha": 5540.7,
-        "cotton_fields": 0,
-        "cotton_area_ha": 0.0,
-        "cotton_pct": 0.0,
-        "yield_kg_ha": null,
-        "status": "modeled_estimate",
-        "source": {
-          "cropland": "ESA WorldCover v200 (Class 40), live area sum",
-          "cotton": "Modeled trend scaled from 2023 measured data \u2014 not independently classified for this year",
-          "yield": "Modeled trend, not a PCCC/PBS published figure for this year"
-        }
-      }
-    ]
-  }
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 0.0,
+    "cotton_pct": 0.0,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ },
+ "Karachi West": {
+  "district_name": "Karachi West",
+  "province": "Sindh",
+  "total_agri_area_ha": 5540.7,
+  "mapped_year": 2023,
+  "sample_fields": 0,
+  "official_2023_24": {
+   "area_ha": null,
+   "note": "Official area for all Karachi districts together: 740 ha"
+  },
+  "years": [
+   {
+    "year": 2018,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2019,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2020,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2021,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2022,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2023,
+    "cotton_area_ha": 0.0,
+    "cotton_pct": 0.0,
+    "status": "mapped"
+   },
+   {
+    "year": 2024,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2025,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   },
+   {
+    "year": 2026,
+    "cotton_area_ha": null,
+    "cotton_pct": null,
+    "status": "not_mapped"
+   }
+  ]
+ }
 }
