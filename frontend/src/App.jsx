@@ -3,6 +3,7 @@ import MapView from './components/MapView';
 import Sidebar from './components/Sidebar';
 import ChartsPanel from './components/ChartsPanel';
 import YieldPanel from './components/YieldPanel';
+import ProjectDialog from './components/ProjectDialog';
 import UploadCsvModal from './components/UploadCsvModal';
 import {
   fetchFields,
@@ -18,7 +19,7 @@ import {
   setLiveErrorHandler,
   setLiveProgressHandler,
 } from './api';
-import { signIn, signOut, preloadEarthEngine } from './ee/auth';
+import { signIn, signOut, getSavedProject, preloadEarthEngine } from './ee/auth';
 import './dashboard.css';
 
 const SINDH_CENTER = [26.05, 68.95];
@@ -59,6 +60,7 @@ export default function App() {
   const [userPrediction, setUserPrediction] = useState(null);
 
   const [eeAuthenticated, setEeAuthenticated] = useState(false);
+  const [projectDialogOpen, setProjectDialogOpen] = useState(false);
   const [eeSigningIn, setEeSigningIn] = useState(false);
   const [eeError, setEeError] = useState(null);
   const [eeLiveError, setEeLiveError] = useState(null);
@@ -192,13 +194,19 @@ export default function App() {
     return () => { cancelled = true; };
   }, [yieldDeps]);
 
-  const handleSignIn = useCallback(async () => {
+  const handleSignIn = useCallback(() => {
+    setEeError(null);
+    setProjectDialogOpen(true);
+  }, []);
+
+  const handleProjectSubmit = useCallback(async (project) => {
     setEeSigningIn(true);
     setEeError(null);
     setEeLiveError(null);
     try {
-      await signIn();
+      await signIn(project);
       setEeAuthenticated(true);
+      setProjectDialogOpen(false);
       clearLiveCaches();
     } catch (err) {
       setEeError(err.message);
@@ -250,7 +258,7 @@ export default function App() {
 
           {/* EE Auth Button */}
           {eeAuthenticated ? (
-            <span className="ee-auth-status ee-authenticated">
+            <span className="ee-auth-status ee-authenticated" title={`Earth Engine project: ${getSavedProject()}`}>
               <span className="ee-auth-dot" /> EE Connected
               <button type="button" className="ee-signout-btn" onClick={handleSignOut}>Sign out</button>
             </span>
@@ -264,7 +272,6 @@ export default function App() {
               {eeSigningIn ? 'Connecting...' : 'Sign in with Google (GEE)'}
             </button>
           )}
-          {eeError && <span className="ee-auth-error">{eeError}</span>}
           {eeLiveError && (
             <span className="ee-auth-error" title={eeLiveError}>{eeLiveError}</span>
           )}
@@ -362,6 +369,14 @@ export default function App() {
         stats={stats}
         loading={statsLoading}
         error={statsError}
+      />
+
+      <ProjectDialog
+        open={projectDialogOpen}
+        onClose={() => setProjectDialogOpen(false)}
+        onSubmit={handleProjectSubmit}
+        signingIn={eeSigningIn}
+        error={eeError}
       />
 
       <UploadCsvModal

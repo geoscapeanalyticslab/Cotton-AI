@@ -850,6 +850,23 @@
   white-space: nowrap;
 }
 
+/* ── Earth Engine project dialog ──────────────────────────────────────── */
+.csv-modal-backdrop.ee-project-backdrop { z-index: 2100; }
+.ee-project-modal { max-width: 480px; }
+.ee-project-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.ee-project-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.ee-project-error { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--color-destructive); overflow-wrap: anywhere; }
+
 /* ── Footer / legal links ─────────────────────────────────────────────── */
 .app-footer {
   display: flex;

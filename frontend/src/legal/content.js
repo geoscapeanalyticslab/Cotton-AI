@@ -8,7 +8,7 @@
  * Update `LAST_UPDATED` whenever the text changes.
  */
 
-export const LAST_UPDATED = '8 December 2026';
+export const LAST_UPDATED = '29 December 2026';
 
 export const OPERATOR = {
   name: 'Geoscape Analytics Lab',
@@ -50,6 +50,7 @@ export const PRIVACY_SECTIONS = [
         'Map interaction. The district, field and year you select are held in browser memory so the Dashboard can show the matching numbers. They are not transmitted to us or stored anywhere.',
         'Training CSVs you upload. The "Upload your CSV" feature reads your file with the browser\u2019s FileReader API. The file is parsed in the page, never uploaded to us, and is discarded when you close or reload the tab. When you run the model, the coordinates and class labels it contains are sent to Google Earth Engine as part of the computation request, authorised with your own access token, in the same way as any other Earth Engine query the Dashboard makes. Results are returned to your browser and are not written to an Earth Engine asset or to any storage of ours.',
         'Theme preference. Your light/dark choice is saved in your browser\u2019s localStorage under the key "theme". It never leaves your device.',
+        'Earth Engine project ID. To run live queries you enter the ID of your own Google Cloud project. It is saved in your browser\u2019s localStorage under the key "eeProject" so you need not retype it, and it is sent only to Google with your Earth Engine requests.',
         'Server logs. The Dashboard is hosted on GitHub Pages. GitHub may record standard technical information such as IP address, browser type and requested URL when serving the files. We do not have access to those logs.'
       ),
       p(
@@ -62,7 +63,7 @@ export const PRIVACY_SECTIONS = [
     title: '3. Cookies and local storage',
     blocks: [
       p(
-        'The Dashboard sets no cookies of its own. The only thing it stores on your device is the "theme" preference in localStorage, which you can clear at any time through your browser settings. Google\u2019s sign-in and Earth Engine services may set their own cookies on Google domains under Google\u2019s privacy policy.'
+        'The Dashboard sets no cookies of its own. The only things it stores on your device are the "theme" preference and your Earth Engine project ID ("eeProject") in localStorage, which you can clear at any time through your browser settings. Google\u2019s sign-in and Earth Engine services may set their own cookies on Google domains under Google\u2019s privacy policy.'
       ),
     ],
   },
@@ -114,7 +115,7 @@ export const PRIVACY_SECTIONS = [
     title: '7. Retention and security',
     blocks: [
       p(
-        'We retain nothing, so there is nothing for us to delete. Data held in your browser (the access token in memory, the theme preference) disappears when you close the tab or clear site data.'
+        'We retain nothing, so there is nothing for us to delete. Data held in your browser (the access token in memory; the theme preference and project ID in localStorage) disappears when you close the tab or clear site data.'
       ),
       p(
         'Because the Dashboard is served as static files, its security depends on the browser, on GitHub Pages, and on Google\u2019s OAuth and Earth Engine services. We use the read-only Earth Engine scope, do not store tokens, and keep the source code public so that this behaviour can be checked.'
@@ -195,7 +196,7 @@ export const TERMS_SECTIONS = [
       ul(
         'Live queries require you to sign in with a Google account that has Earth Engine access. You are responsible for that account and for complying with Google\u2019s terms, including the Earth Engine Terms of Service and any quota limits that apply to you.',
         'You must be old enough to hold a Google account and to consent to the permissions requested.',
-        'We may change or withdraw the Google Cloud project used for queries, which can affect whether live queries work for you.'
+        'Live queries run in the Google Cloud project whose ID you enter. You need permission to use that project, it must be registered for Earth Engine, and its usage counts against its own quota.'
       ),
     ],
   },

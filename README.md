@@ -17,6 +17,10 @@ Sign-in uses the Google Identity Services **token flow**
 (`google.accounts.oauth2.initTokenClient`), so there is no backend and no client
 secret. The token is passed straight to `ee.data.setAuthToken()`.
 
+Before sign-in each user enters the ID of **their own** Earth Engine project, and
+every query runs there. The account must have access to that project and the
+project must be registered for Earth Engine. The ID is kept in `localStorage`.
+
 ## The 2023 cotton map
 
 One k-means model (k = 20) is trained on AlphaEarth 2023 embeddings for the
@@ -135,13 +139,10 @@ Everything below lives in the project that owns the OAuth client
 
 ```
 VITE_GOOGLE_CLIENT_ID=1014576056812-....apps.googleusercontent.com
-VITE_EE_PROJECT=1014576056812
 ```
 
-The same values are read from repository secrets at build time in
-`.github/workflows/deploy.yml`: `VITE_GOOGLE_CLIENT_ID` and `VITE_EE_PROJECT`.
-
-A project **number** works as well as a project **ID**.
+The same value is read from repository secrets at build time in
+`.github/workflows/deploy.yml`: `VITE_GOOGLE_CLIENT_ID`.
 
 ## Legal pages
 
@@ -197,7 +198,7 @@ uploaded manually; pushing to `main` is enough.
 | Symptom | Cause / fix |
 |---|---|
 | `Error 403: access_denied`, "has not completed the Google verification process" | App is in Testing mode and the account is not a Test user. See step 4. |
-| `Project 'projects/ee-...' not found or deleted` | `VITE_EE_PROJECT` points at a project that does not exist. Use the project number. |
+| "Google did not let this account use the project" | The project ID is mistyped, belongs to another account, or is not registered for Earth Engine. |
 | `Caller does not have permission` on an EE query | The signed-in account has no Earth Engine access, or the project has no EE API enabled. |
 | Sign-in popup closes immediately | Browser blocked the popup, or `VITE_GOOGLE_CLIENT_ID` is empty. |
 | Live queries silently fall back to precomputed data | The header now shows the Earth Engine error next to the sign-in button. |
