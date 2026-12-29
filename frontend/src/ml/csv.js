@@ -1,5 +1,5 @@
 /**
- * CSV training-sample handling for the "Upload your CSV" workflow.
+ * CSV training-sample handling for the "Train your own model" workflow.
  *
  * The user downloads a template, fills it with their own field-collected GPS
  * points (cotton = 1, not cotton = 0), uploads it back, and the points become

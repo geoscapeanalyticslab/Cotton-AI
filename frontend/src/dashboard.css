@@ -954,7 +954,7 @@ path.leaflet-interactive:focus:not(:focus-visible) { outline: none; }
 }
 
 /* ──────────────────────────────────────────────────────────────────────
-   "Upload your CSV" — user-trained cotton classification
+   "Train your own model" — user-trained cotton classification
    ────────────────────────────────────────────────────────────────────── */
 
 .csv-upload-btn {

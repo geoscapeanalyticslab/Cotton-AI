@@ -192,6 +192,12 @@ export default function App() {
     setUserField(null);
     setUserModel(res?.query, res?.prediction.year);
     setUserPrediction(res);
+    if (!res) return;
+    const setArea = (totalAreaHa) =>
+      setUserPrediction((now) =>
+        now?.tileUrl === res.tileUrl ? { ...now, prediction: { ...now.prediction, totalAreaHa } } : now
+      );
+    res.query.area().then(setArea).catch(() => setArea(null));
   }, []);
 
   // Outline the predicted field under a click and select it like any other.
@@ -423,7 +429,9 @@ export default function App() {
               {visiblePrediction ? (
                 <span>
                   <strong>{userPrediction.prediction.modelName}</strong> · {userPrediction.district} {userPrediction.prediction.year} ·{' '}
-                  {Math.round(userPrediction.prediction.totalAreaHa).toLocaleString()} ha ·{' '}
+                  {userPrediction.prediction.totalAreaHa == null
+                    ? userPrediction.prediction.totalAreaHa === undefined && 'calculating area… · '
+                    : `${Math.round(userPrediction.prediction.totalAreaHa).toLocaleString()} ha · `}
                   {userPrediction.metrics.accuracy == null
                     ? 'accuracy n/a'
                     : `${(userPrediction.metrics.accuracy * 100).toFixed(0)}% test accuracy`}

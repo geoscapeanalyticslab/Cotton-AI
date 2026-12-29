@@ -410,8 +410,10 @@ export default function TrainModelModal({
                   <span className="csv-metric-label">Kappa</span>
                 </div>
                 <div className="csv-metric">
-                  <span className="csv-metric-value">{ha(result.prediction.totalAreaHa)}</span>
-                  <span className="csv-metric-label">Predicted cotton (ha)</span>
+                  <span className="csv-metric-value">
+                    {result.prediction.totalAreaHa === undefined ? <span className="ee-live-spinner" /> : ha(result.prediction.totalAreaHa)}
+                  </span>
+                  <span className="csv-metric-label">{result.prediction.totalAreaHa === undefined ? 'Adding up the area, up to a few minutes' : 'Predicted cotton (ha)'}</span>
                 </div>
               </div>
               <table className="csv-matrix">

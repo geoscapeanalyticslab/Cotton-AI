@@ -398,20 +398,6 @@ export async function runCottonClassification({
   }
   cotton = cotton.updateMask(cotton).clip(eeRegion);
 
-  const areaInfo = await evaluate(
-    ee.Image.pixelArea()
-      .updateMask(cotton)
-      .reduceRegion({
-        reducer: ee.Reducer.sum(),
-        geometry: eeRegion,
-        scale,
-        maxPixels: 1e11,
-        bestEffort: true,
-        tileScale: 4,
-      })
-  );
-  const totalAreaHa = (areaInfo?.area || 0) / 10000;
-
   report('Drawing the cotton map…');
   await nextFrame();
   const tileUrl = await new Promise((resolve, reject) => {
@@ -427,7 +413,7 @@ export async function runCottonClassification({
     prediction: {
       model,
       modelName: MODELS[model].name,
-      totalAreaHa,
+      totalAreaHa: undefined, // filled in by query.area(), null if that fails
       scale,
       minAreaHa,
       croplandMask,
@@ -437,12 +423,28 @@ export async function runCottonClassification({
       seasonIncomplete: truncated,
     },
     query: {
+      area: () => totalArea(ee, cotton, eeRegion, scale),
       fieldAt: (lat, lon) => fieldAt(ee, prepared.image, cotton, lat, lon),
       ndviRanking: (season) => ndviRanking(ee, cotton, eeRegion, season),
       ndviOf: (geometry, season) => ndviOf(ee, geometry, season),
       vectors: () => vectorPatches(ee, cotton, eeRegion, { scale, minAreaHa, maxPolygons }),
     },
   };
+}
+
+/** Hectares of predicted cotton. Takes minutes in a large district, so it never blocks the map. */
+async function totalArea(ee, cotton, region, scale) {
+  const out = await evaluate(
+    ee.Image.pixelArea().updateMask(cotton).reduceRegion({
+      reducer: ee.Reducer.sum(),
+      geometry: region,
+      scale,
+      maxPixels: 1e11,
+      bestEffort: true,
+      tileScale: 4,
+    })
+  );
+  return (out?.area || 0) / 10000;
 }
 
 /**
