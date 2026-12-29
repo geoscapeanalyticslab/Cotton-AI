@@ -5,7 +5,8 @@
  * Those points are split into a training and a test set in the browser, then:
  *
  *   1. a three-window Sentinel-2 phenology composite is built for the season
- *   2. a random forest is trained on the training points
+ *   2. the chosen model (random forest, gradient tree boosting or SVM) is
+ *      trained on the training points
  *   3. the held-out test points give an honest accuracy / kappa / error matrix
  *   4. the classified image is masked to cropland and vectorised into polygons
  *
@@ -47,6 +48,42 @@ export const DEFAULTS = {
   maxPolygons: 1500,
   croplandMask: true,
 };
+
+/** Models offered in the dialog. All three see the same bands and the same split. */
+export const MODELS = {
+  rf: { name: 'Random Forest', hint: 'Dependable default, steady with few points' },
+  gtb: { name: 'Gradient Tree Boosting', hint: 'Can fit finer patterns, needs more points' },
+  svm: { name: 'Support Vector Machine', hint: 'Smooth boundaries, bands are standardized first' },
+};
+
+function makeClassifier(ee, model, { numTrees, seed, bandCount }) {
+  if (model === 'gtb') {
+    // The default shrinkage (0.005) barely learns in 100 trees; shallow trees
+    // with a moderate rate suit a few dozen points better.
+    return ee.Classifier.smileGradientTreeBoost({
+      numberOfTrees: numTrees,
+      shrinkage: 0.05,
+      samplingRate: 0.7,
+      maxNodes: 8,
+      seed,
+    });
+  }
+  if (model === 'svm') {
+    return ee.Classifier.libsvm({ kernelType: 'RBF', gamma: 1 / bandCount, cost: 10 });
+  }
+  return ee.Classifier.smileRandomForest({ numberOfTrees: numTrees, seed });
+}
+
+/** 95% Wilson interval for a proportion; honest for the small test sets used here. */
+export function wilsonInterval(correct, total) {
+  if (!total) return null;
+  const z = 1.96;
+  const p = correct / total;
+  const d = 1 + (z * z) / total;
+  const mid = (p + (z * z) / (2 * total)) / d;
+  const half = (z * Math.sqrt((p * (1 - p)) / total + (z * z) / (4 * total * total))) / d;
+  return [Math.max(0, mid - half), Math.min(1, mid + half)];
+}
 
 function iso(date) {
   return date.toISOString().slice(0, 10);
@@ -142,11 +179,153 @@ function pointsToFeatureCollection(ee, points) {
   );
 }
 
+/** Area-weighted centroid of the largest ring, for display and NDVI sampling. */
+function centroidOf(geometry) {
+  const polygons =
+    geometry?.type === 'Polygon'
+      ? [geometry.coordinates]
+      : geometry?.type === 'MultiPolygon'
+        ? geometry.coordinates
+        : (geometry?.geometries || []).filter((g) => g.type === 'Polygon').map((g) => g.coordinates);
+  let best = null;
+  for (const [ring] of polygons) {
+    const [x0, y0] = ring[0];
+    let area = 0;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0; i + 1 < ring.length; i += 1) {
+      const [ax, ay] = [ring[i][0] - x0, ring[i][1] - y0];
+      const [bx, by] = [ring[i + 1][0] - x0, ring[i + 1][1] - y0];
+      const cross = ax * by - bx * ay;
+      area += cross;
+      cx += (ax + bx) * cross;
+      cy += (ay + by) * cross;
+    }
+    if (area && (!best || Math.abs(area) > best.area)) {
+      best = {
+        area: Math.abs(area),
+        centroid_lon: x0 + cx / (3 * area),
+        centroid_lat: y0 + cy / (3 * area),
+      };
+    }
+  }
+  return best ? { centroid_lat: best.centroid_lat, centroid_lon: best.centroid_lon } : {};
+}
+
 /** ee.Geometry from a GeoJSON geometry or Feature. */
 function toEeGeometry(ee, geojson) {
   if (!geojson) throw new Error('No region supplied for the classification.');
   const geometry = geojson.type === 'Feature' ? geojson.geometry : geojson;
   return ee.Geometry(geometry, null, false);
+}
+
+/**
+ * Composite, samples and band list shared by every model of a run.
+ */
+function prepare(ee, { region, year, train, test, scale }) {
+  if (!train?.length || !test?.length) {
+    throw new Error('The train/test split produced an empty set. Add more points.');
+  }
+  const eeRegion = toEeGeometry(ee, region);
+  const { image, windows, truncated } = buildComposite(ee, eeRegion, year);
+  const bands = bandNamesFor().filter((name) => windows.some((w) => name.startsWith(`${w.key}_`)));
+
+  // Sampling runs against the composite before any cropland mask, so a point
+  // that WorldCover calls "not cropland" still trains the model; the cropland
+  // mask is applied to the prediction instead.
+  const options = { properties: ['class'], scale, tileScale: 4, geometries: false };
+  const sample = (img, points) =>
+    img.sampleRegions({ collection: pointsToFeatureCollection(ee, points), ...options });
+
+  return { eeRegion, image, windows, truncated, bands, sample, train, test };
+}
+
+/** Train one model. Returns the image it must be applied to with its samples. */
+function trainModel(ee, model, prepared, { numTrees, seed }) {
+  const { bands, sample, train, test } = prepared;
+  let image = prepared.image.select(bands);
+  let trainSamples = sample(image, train);
+
+  if (model === 'svm') {
+    // An SVM compares distances, so every band needs the same spread. The mean
+    // and deviation come from the training points only.
+    const n = bands.length;
+    const stat = (reducer) =>
+      ee.List(trainSamples.reduceColumns(reducer.repeat(n), bands).values().get(0));
+    const mean = ee.Image.constant(stat(ee.Reducer.mean()));
+    const sd = ee.Image.constant(stat(ee.Reducer.stdDev())).max(1e-6);
+    image = image.subtract(mean).divide(sd).rename(bands).toFloat();
+    trainSamples = sample(image, train);
+  }
+
+  const classifier = makeClassifier(ee, model, { numTrees, seed, bandCount: bands.length }).train({
+    features: trainSamples,
+    classProperty: 'class',
+    inputProperties: bands,
+  });
+  return { image, classifier, trainSamples, testSamples: sample(image, test) };
+}
+
+async function scoreModel(ee, model, prepared, settings, { year, regionLabel }) {
+  const trained = trainModel(ee, model, prepared, settings);
+  // Counted first: with no imagery at any point the trainer fails with a
+  // message that does not say what is wrong.
+  const counts = await evaluate(
+    ee.Dictionary({ train: trained.trainSamples.size(), test: trained.testSamples.size() })
+  );
+  if (!counts.train || !counts.test) {
+    throw new Error(
+      `No clear Sentinel-2 pixels were found at your points for ${year}. Check that they are inside ${regionLabel}, and that latitude and longitude are not swapped.`
+    );
+  }
+
+  const matrix = trained.testSamples
+    .classify(trained.classifier)
+    .errorMatrix('class', 'classification', [0, 1]);
+  const raw = await evaluate(ee.Dictionary({ matrix: matrix.array(), kappa: matrix.kappa() }));
+
+  const m = raw.matrix;
+  const total = m[0][0] + m[0][1] + m[1][0] + m[1][1];
+  const correct = m[0][0] + m[1][1];
+  const ratio = (a, b) => (b ? a / b : null);
+  return {
+    trained,
+    metrics: {
+      model,
+      accuracy: ratio(correct, total),
+      interval: wilsonInterval(correct, total),
+      kappa: Number.isFinite(raw.kappa) ? raw.kappa : null,
+      matrix: m,
+      cottonProducers: ratio(m[1][1], m[1][0] + m[1][1]),
+      cottonUsers: ratio(m[1][1], m[0][1] + m[1][1]),
+      trainUsed: counts.train,
+      testUsed: counts.test,
+      trainRequested: prepared.train.length,
+      testRequested: prepared.test.length,
+    },
+  };
+}
+
+/**
+ * Score every model on the same split, without mapping anything.
+ * One model failing does not hide the others.
+ */
+export async function compareModels({ region, regionLabel, year, train, test, numTrees, seed, scale, onProgress }) {
+  const ee = getEE();
+  const prepared = prepare(ee, { region, year, train, test, scale });
+  const rows = [];
+  for (const model of Object.keys(MODELS)) {
+    if (onProgress) onProgress(`Testing ${MODELS[model].name}…`);
+    await nextFrame();
+    try {
+      const { metrics } = await scoreModel(ee, model, prepared, { numTrees, seed }, { year, regionLabel });
+      rows.push(metrics);
+    } catch (err) {
+      rows.push({ model, error: err?.message || 'failed' });
+    }
+  }
+  if (rows.every((r) => r.error)) throw new Error(rows[0].error);
+  return rows;
 }
 
 /**
@@ -158,7 +337,8 @@ function toEeGeometry(ee, geojson) {
  * @param {number} options.year           season year
  * @param {Array}  options.train          training points [{lat, lon, class}]
  * @param {Array}  options.test           held-out test points
- * @param {number} [options.numTrees]
+ * @param {string} [options.model]        key of MODELS
+ * @param {number} [options.numTrees]     random forest and boosting only
  * @param {number} [options.seed]
  * @param {number} [options.scale]        metres; classification + vectorising scale
  * @param {number} [options.minAreaHa]    drop predicted patches smaller than this
@@ -173,6 +353,7 @@ export async function runCottonClassification({
   year,
   train,
   test,
+  model = 'rf',
   numTrees = DEFAULTS.numTrees,
   seed = DEFAULTS.seed,
   scale = DEFAULTS.scale,
@@ -186,60 +367,13 @@ export async function runCottonClassification({
     if (onProgress) onProgress(msg);
   };
 
-  if (!train?.length || !test?.length) {
-    throw new Error('The train/test split produced an empty set — add more points.');
-  }
-
-  const eeRegion = toEeGeometry(ee, region);
-  report('Building the Sentinel-2 seasonal composite…');
-  const { image, windows, truncated } = buildComposite(ee, eeRegion, year);
-  const inputBands = bandNamesFor().filter((name) =>
-    windows.some((w) => name.startsWith(`${w.key}_`))
-  );
-
-  const trainFc = pointsToFeatureCollection(ee, train);
-  const testFc = pointsToFeatureCollection(ee, test);
-
-  // Sampling runs against the composite before any cropland mask, so a point
-  // that WorldCover calls "not cropland" still trains the model; the cropland
-  // mask is applied to the prediction instead.
-  const sampleOptions = { properties: ['class'], scale, tileScale: 4, geometries: false };
-  const trainSamples = image.sampleRegions({ collection: trainFc, ...sampleOptions });
-  const testSamples = image.sampleRegions({ collection: testFc, ...sampleOptions });
-
-  const classifier = ee.Classifier.smileRandomForest({
-    numberOfTrees: numTrees,
-    seed,
-  }).train({
-    features: trainSamples,
-    classProperty: 'class',
-    inputProperties: inputBands,
-  });
-
-  report('Training the random forest and scoring the held-out points…');
+  report(`Training ${MODELS[model].name} and scoring the held-out points…`);
   await nextFrame();
-
-  const validated = testSamples.classify(classifier);
-  const matrix = validated.errorMatrix('class', 'classification');
-
-  const metricsRaw = await evaluate(
-    ee.Dictionary({
-      trainUsed: trainSamples.size(),
-      testUsed: testSamples.size(),
-      matrix: matrix.array(),
-      accuracy: matrix.accuracy(),
-      kappa: matrix.kappa(),
-      producers: matrix.producersAccuracy().toList().flatten(),
-      consumers: matrix.consumersAccuracy().toList().flatten(),
-      importance: ee.Dictionary(classifier.explain()).get('importance'),
-    })
+  const prepared = prepare(ee, { region, year, train, test, scale });
+  const { eeRegion, windows, truncated } = prepared;
+  const { trained, metrics } = await scoreModel(
+    ee, model, prepared, { numTrees, seed }, { year, regionLabel }
   );
-
-  if (!metricsRaw.trainUsed) {
-    throw new Error(
-      `No Sentinel-2 pixels were found at any training point for ${year}. Check that the coordinates are inside ${regionLabel}, and that latitude and longitude are not swapped.`
-    );
-  }
 
   // ── Prediction ────────────────────────────────────────────────────────
   report('Classifying the district…');
@@ -247,7 +381,7 @@ export async function runCottonClassification({
 
   // 3x3 majority filter: removes isolated single-pixel speckle without eroding
   // real field boundaries at this scale.
-  const cotton0 = image.classify(classifier).eq(1);
+  const cotton0 = trained.image.classify(trained.classifier).eq(1);
   let cotton = cotton0
     .reduceNeighborhood({ reducer: ee.Reducer.mode(), kernel: ee.Kernel.square(1) })
     .rename('cotton');
@@ -296,35 +430,25 @@ export async function runCottonClassification({
   const ordered = vectors.sort('area_ha', false).limit(maxPolygons);
   const geojson = await evaluate(ordered);
 
-  // Stamp a stable id on each polygon so the map layer can key off it.
+  // Ids start with "u" so they can never clash with the app's own sample fields.
   const features = (geojson?.features || []).map((f, index) => ({
     type: 'Feature',
     geometry: f.geometry,
     properties: {
-      id: index,
+      id: `u${index + 1}`,
+      number: index + 1,
+      ...centroidOf(f.geometry),
       area_ha: Math.round((f.properties?.area_ha || 0) * 100) / 100,
       source: 'user_model',
     },
   }));
 
-  const matrixArray = metricsRaw.matrix || [];
-  const accuracy = metricsRaw.accuracy ?? null;
-
   return {
     geojson: { type: 'FeatureCollection', features },
-    metrics: {
-      accuracy,
-      kappa: metricsRaw.kappa ?? null,
-      matrix: matrixArray,
-      producers: metricsRaw.producers || [],
-      consumers: metricsRaw.consumers || [],
-      importance: metricsRaw.importance || null,
-      trainUsed: metricsRaw.trainUsed || 0,
-      testUsed: metricsRaw.testUsed || 0,
-      trainRequested: train.length,
-      testRequested: test.length,
-    },
+    metrics,
     prediction: {
+      model,
+      modelName: MODELS[model].name,
       polygonCount: features.length,
       polygonsFound: keptCount,
       truncated: keptCount > features.length,

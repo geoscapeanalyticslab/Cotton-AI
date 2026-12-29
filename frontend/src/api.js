@@ -79,7 +79,80 @@ export function setFieldPointsRef(points) {
   _fieldPointsRef = Array.isArray(points) ? points : null;
 }
 
+// ── The user's own predicted fields ─────────────────────────────────────
+let _userFields = new Map();      // field id → Feature
+let _userNdvi = {};               // { [year]: { values, window, inProgress } }
+/** NDVI is ranked against at most this many predicted fields, to stay quick. */
+const USER_NDVI_SAMPLE = 300;
+
+export function setUserFields(features) {
+  _userFields = new Map((features || []).map((f) => [String(f.properties.id), f]));
+  _userNdvi = {};
+  Object.keys(_liveStatsCache)
+    .filter((k) => k.startsWith('u'))
+    .forEach((k) => delete _liveStatsCache[k]);
+}
+
+const toPoint = (f) => ({
+  id: f.properties.id,
+  lat: f.properties.centroid_lat,
+  lon: f.properties.centroid_lon,
+});
+
+async function fetchUserYield(fid, year) {
+  const target = _userFields.get(String(fid));
+  const empty = { ndvi: null, percentile: null, window: null, in_progress: false, status: 'ok', compared_with: null };
+  if (!target || !isEEReady()) return { year, district_yield: { value: null }, ndvi_estimate: empty };
+
+  const run = (features) =>
+    computeNdviForAllFields(features.map(toPoint).filter((p) => p.lat != null), year, (done, total) =>
+      reportLiveProgress(`Computing NDVI for your fields (${done}/${total})…`)
+    );
+  try {
+    let cached = _userNdvi[year];
+    if (!cached) {
+      // Fields are ordered by size, so an even step keeps large and small ones.
+      const all = [..._userFields.values()];
+      const step = Math.max(1, all.length / USER_NDVI_SAMPLE);
+      const sample = [];
+      for (let i = 0; i < all.length; i += step) sample.push(all[Math.floor(i)]);
+      const result = await run(sample);
+      cached = {
+        values: result.values,
+        ranking: Object.values(result.values).filter((v) => v != null),
+        inProgress: result.inProgress,
+        window: result.windowStart ? `${result.windowStart} to ${result.windowEnd}` : null,
+      };
+      _userNdvi[year] = cached;
+    }
+    if (cached.window && !(target.properties.id in cached.values)) {
+      Object.assign(cached.values, (await run([target])).values);
+    }
+    const ndvi = cached.values[target.properties.id] ?? null;
+    clearLiveError();
+    return {
+      year,
+      district_yield: { value: null },
+      ndvi_estimate: {
+        ndvi,
+        percentile: ndvi == null ? null : percentileRank(ndvi, cached.ranking),
+        window: cached.window,
+        in_progress: cached.inProgress,
+        status: cached.window ? 'ok' : 'not_started',
+        compared_with: `${cached.ranking.length} of your predicted fields`,
+        source: 'Sentinel-2 (live EE)',
+      },
+    };
+  } catch (err) {
+    reportLiveError('Earth Engine NDVI query failed', err);
+    return { year, district_yield: { value: null }, ndvi_estimate: empty };
+  } finally {
+    reportLiveProgress(null);
+  }
+}
+
 export function clearLiveCaches() {
+  _userNdvi = {};
   Object.keys(_liveStatsCache).forEach((k) => delete _liveStatsCache[k]);
   Object.keys(_liveNdviCache).forEach((k) => delete _liveNdviCache[k]);
   reportLiveProgress(null);
@@ -183,6 +256,11 @@ export async function fetchDistrict() {
   return loadStatic('sindh_districts.geojson');
 }
 
+/** Outline of the province, dissolved from the district boundaries. */
+export async function fetchBoundary() {
+  return loadStatic('sindh_boundary.geojson');
+}
+
 export async function fetchDistricts() {
   return fetchDistrict();
 }
@@ -220,11 +298,11 @@ export async function fetchDistrictStats(districtName) {
  */
 export async function fetchStats(fid, year) {
   // 1. Live EE query if authenticated
-  if (isEEReady() && _fieldById.size) {
+  if (isEEReady()) {
     const cacheKey = `${fid}_${year}`;
     if (_liveStatsCache[cacheKey]) return _liveStatsCache[cacheKey];
 
-    const feature = _fieldById.get(String(fid));
+    const feature = _userFields.get(String(fid)) || _fieldById.get(String(fid));
     if (feature) {
       try {
         reportLiveProgress('Querying ERA5-Land, CHIRPS and MODIS…');
@@ -239,6 +317,8 @@ export async function fetchStats(fid, year) {
       }
     }
   }
+
+  if (_userFields.has(String(fid))) return { no_data: true };
 
   // 2. Backend
   const data = await apiCall(`/stats/${fid}?year=${year}`);
@@ -256,6 +336,8 @@ export async function fetchStats(fid, year) {
  * Yield: live EE NDVI → backend → precomputed.
  */
 export async function fetchYield(fid, year) {
+  if (_userFields.has(String(fid))) return fetchUserYield(fid, year);
+
   // 1. Live EE NDVI if authenticated
   if (isEEReady() && _fieldPointsRef?.length) {
     if (!_liveNdviCache[year]) {
