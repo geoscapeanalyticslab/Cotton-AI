@@ -492,18 +492,24 @@ async function fieldAt(ee, composite, cotton, lat, lon) {
   };
 }
 
-/** NDVI at random predicted-cotton locations, to rank a single field against. */
+/**
+ * NDVI percentiles (1st to 99th) of all predicted cotton in the district, to
+ * rank a single field against. Read at 100 m: finer scales do not finish in time.
+ */
 async function ndviRanking(ee, cotton, region, season) {
   const { image, window, inProgress } = ndviComposite(ee, region, season);
   if (!image) return { values: [], window: null, inProgress: false };
-  const points = ee.FeatureCollection.randomPoints({ region, points: 2000, seed: 42, maxError: 100 });
-  const onCotton = cotton.sampleRegions({ collection: points, scale: 20, geometries: true, tileScale: 4 });
-  const values = await evaluate(
-    image
-      .sampleRegions({ collection: onCotton.limit(500), scale: 20, tileScale: 4 })
-      .aggregate_array('ndvi')
+  const names = Array.from({ length: 99 }, (_, i) => `p${i + 1}`);
+  const out = await evaluate(
+    image.updateMask(cotton).reduceRegion({
+      reducer: ee.Reducer.percentile(ee.List.sequence(1, 99), names),
+      geometry: region,
+      scale: 100,
+      maxPixels: 1e10,
+      tileScale: 4,
+    })
   );
-  return { values, window, inProgress };
+  return { values: names.map((n) => out[`ndvi_${n}`]), window, inProgress };
 }
 
 async function ndviOf(ee, geometry, season) {

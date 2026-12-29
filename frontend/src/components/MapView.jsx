@@ -9,23 +9,15 @@ const SELECTED_FILL = '#d97706';
 const DISTRICT_FILL = '#3b82f6';
 const DISTRICT_SELECTED_FILL = '#10b981';
 
-/** Polygons predicted by the user's own uploaded training points. */
-const USER_FILL = '#a855f7';
-
 /** Below this zoom a field is only a few pixels wide, so a dot stands in for it. */
 const FIELD_OUTLINE_ZOOM = 11;
 
-const BOUNDARY_STYLE = { color: '#f8fafc', weight: 3, fill: false, interactive: false };
+/** White line on a dark casing, so the outline reads on imagery and on the street map. */
+const BOUNDARY_CASING = { color: '#0f172a', weight: 5.5, opacity: 0.75, fill: false };
+const BOUNDARY_STYLE = { color: '#ffffff', weight: 2.5, fill: false };
 
-function userPolygonStyle(feature, selectedId) {
-  const selected = feature.properties.id === selectedId;
-  return {
-    color: selected ? SELECTED_FILL : USER_FILL,
-    weight: selected ? 2.5 : 1.2,
-    fillColor: selected ? SELECTED_FILL : USER_FILL,
-    fillOpacity: selected ? 0.6 : 0.45,
-  };
-}
+/** The outlined field of the user's own model. */
+const USER_FIELD_STYLE = { color: SELECTED_FILL, weight: 3, fillColor: SELECTED_FILL, fillOpacity: 0.35 };
 
 function fieldStyle(feature, selectedId, isDark) {
   const selected = feature.properties.id === selectedId;
@@ -84,7 +76,9 @@ function ZoomToField({ feature }) {
 export default function MapView({
   boundary,
   polygons,
-  userPolygons,
+  userTileUrl,
+  userField,
+  onPickUserField,
   districts,
   selectedDistrict,
   onSelectDistrict,
@@ -98,33 +92,19 @@ export default function MapView({
   const districtLayerRef = useRef(null);
   const fieldLayerRef = useRef(null);
 
-  const userLayerRef = useRef(null);
   const showOutlines = currentZoom >= FIELD_OUTLINE_ZOOM;
   const selectedFeature =
     selectedId === null
       ? null
-      : [...(userPolygons?.features || []), ...(polygons?.features || [])].find(
-          (f) => f.properties.id === selectedId
-        ) || null;
+      : polygons?.features.find((f) => f.properties.id === selectedId) || null;
 
   // Leaflet handlers are bound once per layer, so they read the current
   // selection from a ref instead of the value captured when they were bound.
-  const current = useRef({ selectedDistrict, selectedId, isDark });
+  const pick = userTileUrl ? onPickUserField : null;
+  const current = useRef({ selectedDistrict, selectedId, isDark, pick });
   useEffect(() => {
-    current.current = { selectedDistrict, selectedId, isDark };
-  }, [selectedDistrict, selectedId, isDark]);
-
-  useEffect(() => {
-    userLayerRef.current?.eachLayer((sub) => {
-      sub.setStyle(userPolygonStyle(sub.feature, selectedId));
-      if (sub.feature.properties.id === selectedId) sub.bringToFront();
-    });
-  }, [selectedId, userPolygons]);
-
-  // The user's own result stays above the sample fields, so it takes the click.
-  useEffect(() => {
-    userLayerRef.current?.bringToFront();
-  }, [showOutlines, polygons, userPolygons]);
+    current.current = { selectedDistrict, selectedId, isDark, pick };
+  }, [selectedDistrict, selectedId, isDark, pick]);
 
   useEffect(() => {
     const layer = districtLayerRef.current;
@@ -163,8 +143,9 @@ export default function MapView({
 
       <FitToBounds districts={districts} selectedDistrict={selectedDistrict} />
 
-      <ZoomToField feature={selectedFeature} />
+      <ZoomToField feature={userField || selectedFeature} />
 
+      {boundary && <GeoJSON data={boundary} style={BOUNDARY_CASING} interactive={false} />}
       {boundary && <GeoJSON data={boundary} style={BOUNDARY_STYLE} interactive={false} />}
 
       {/* Sindh Districts Boundaries */}
@@ -189,8 +170,14 @@ export default function MapView({
             );
 
             layer.on({
-              click: () => {
-                if (onSelectDistrict) onSelectDistrict(name);
+              click: (e) => {
+                const { selectedDistrict: active, pick: pickField } = current.current;
+                if (name !== active) onSelectDistrict?.(name);
+                else if (pickField) pickField(e.latlng.lat, e.latlng.lng);
+              },
+              // Over the district in use the tooltip would only cover its fields.
+              tooltipopen: () => {
+                if (current.current.selectedDistrict === name) layer.closeTooltip();
               },
               mouseover: (e) => {
                 if (current.current.selectedDistrict === name) return;
@@ -204,31 +191,17 @@ export default function MapView({
         />
       )}
 
-      {/* Cotton predicted by the user's own uploaded training samples. Shown at
-          every zoom level: it is the result the user just asked for. */}
-      {userPolygons && userPolygons.features?.length > 0 && (
-        <GeoJSON
-          key={userPolygons.__key || 'user-polygons'}
-          ref={userLayerRef}
-          data={userPolygons}
-          style={(feature) => userPolygonStyle(feature, selectedId)}
-          onEachFeature={(feature, layer) => {
-            const area = feature.properties?.area_ha;
-            layer.on('click', (e) => {
-              L.DomEvent.stopPropagation(e);
-              if (onSelectField) onSelectField(feature.properties.id);
-            });
-            layer.bindTooltip(
-              `<div class="district-tooltip"><strong>Your predicted field #${feature.properties.number}</strong><br/>` +
-                `<span class="tooltip-sub">${area ? `${area.toLocaleString()} ha` : 'cotton'} · click for climate and NDVI</span></div>`,
-              { sticky: true, opacity: 0.95 }
-            );
-          }}
-        />
+      {/* The user's own model: the whole result as a tile layer, plus the one
+          field that was outlined by a click. */}
+      {userTileUrl && <TileLayer key={userTileUrl} url={userTileUrl} opacity={0.65} zIndex={5} />}
+      {userField && (
+        <GeoJSON key={userField.properties.id} data={userField} style={USER_FIELD_STYLE} interactive={false} />
       )}
 
-      {/* Sample fields: dots from far out, outlines from close up */}
+      {/* Sample fields: dots from far out, outlines from close up. Hidden while the
+          user's own model is shown, so a click has one meaning. */}
       {!showOutlines &&
+        !userTileUrl &&
         polygons?.features.map((f) => (
           <CircleMarker
             key={f.properties.id}
@@ -243,7 +216,7 @@ export default function MapView({
             }}
           />
         ))}
-      {showOutlines && polygons && (
+      {showOutlines && !userTileUrl && polygons && (
         <GeoJSON
           key={`fields-${polygons.features[0]?.properties.district || 'none'}`}
           ref={fieldLayerRef}

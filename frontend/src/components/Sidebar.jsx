@@ -35,6 +35,7 @@ export default function Sidebar({
   onBack,
   onSignIn,
   eeAuthenticated,
+  hasOwnModel,
 }) {
   const [rainfallSource, setRainfallSource] = useState('chirps');
 
@@ -52,13 +53,13 @@ export default function Sidebar({
               &larr; {selected.district} overview
             </button>
             <div className="sidebar-eyebrow">
-              {selected.source === 'user_model' ? `Your predicted field #${selected.number}` : `Cotton Field #${selected.id}`}
+              {selected.source === 'user_model' ? 'Field from your model' : `Cotton Field #${selected.id}`}
             </div>
             <h2>{selected.district} District</h2>
             <div className="sidebar-meta">
               {selected.area_ha?.toLocaleString()} ha &middot;{' '}
               {selected.source === 'user_model'
-                ? `predicted by your ${selected.model_name} model, ${selected.model_year}`
+                ? `cotton by ${selected.model_name}, ${selected.model_year} (approximate outline)`
                 : 'mapped as cotton in 2023'}
             </div>
             {formatCoord(selected.centroid_lat, selected.centroid_lon) && (
@@ -241,6 +242,8 @@ export default function Sidebar({
       <div className="sidebar-hint-box">
         {!selectedDistrict ? (
           <>💡 <strong>Choose a district</strong> from the list at the top, or click one on the map, to see its cotton fields.</>
+        ) : hasOwnModel ? (
+          <>💡 <strong>Click a purple field</strong> on the map for its climate and NDVI in any season.</>
         ) : districtStats?.sample_fields ? (
           <>💡 <strong>Click a field</strong> on the map for its climate and NDVI in any season.</>
         ) : (

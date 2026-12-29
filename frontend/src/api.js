@@ -79,80 +79,68 @@ export function setFieldPointsRef(points) {
   _fieldPointsRef = Array.isArray(points) ? points : null;
 }
 
-// ── The user's own predicted fields ─────────────────────────────────────
-let _userFields = new Map();      // field id → Feature
-let _userNdvi = {};               // { [year]: { values, window, inProgress } }
-/** NDVI is ranked against at most this many predicted fields, to stay quick. */
-const USER_NDVI_SAMPLE = 300;
+// ── The user's own model ────────────────────────────────────────────────
+let _userModel = null;            // `query` functions of the current result
+const _userFields = new Map();    // field id → Feature, one per outlined field
+let _userRanking = {};            // { [year]: Promise<{values, window, inProgress}> }
 
-export function setUserFields(features) {
-  _userFields = new Map((features || []).map((f) => [String(f.properties.id), f]));
-  _userNdvi = {};
+/** Set (or clear, with null) the model whose fields can be selected. */
+export function setUserModel(query, year) {
+  _userModel = query || null;
+  _userFields.clear();
+  _userRanking = {};
   Object.keys(_liveStatsCache)
     .filter((k) => k.startsWith('u'))
     .forEach((k) => delete _liveStatsCache[k]);
+  // The ranking takes about half a minute, so it starts before the first click.
+  if (_userModel) userRanking(year).catch(() => {});
 }
 
-const toPoint = (f) => ({
-  id: f.properties.id,
-  lat: f.properties.centroid_lat,
-  lon: f.properties.centroid_lon,
-});
+export function addUserField(feature) {
+  _userFields.set(String(feature.properties.id), feature);
+}
+
+function userRanking(year) {
+  if (!_userRanking[year]) {
+    _userRanking[year] = _userModel.ndviRanking(year).catch((err) => {
+      delete _userRanking[year];
+      throw err;
+    });
+  }
+  return _userRanking[year];
+}
 
 async function fetchUserYield(fid, year) {
-  const target = _userFields.get(String(fid));
-  const empty = { ndvi: null, percentile: null, window: null, in_progress: false, status: 'ok', compared_with: null };
-  if (!target || !isEEReady()) return { year, district_yield: { value: null }, ndvi_estimate: empty };
-
-  const run = (features) =>
-    computeNdviForAllFields(features.map(toPoint).filter((p) => p.lat != null), year, (done, total) =>
-      reportLiveProgress(`Computing NDVI for your fields (${done}/${total})…`)
-    );
+  const estimate = {
+    ndvi: null, percentile: null, window: null, in_progress: false, status: 'ok',
+    compared_with: 'all cotton your model predicted here',
+  };
+  const result = { year, district_yield: { value: null }, ndvi_estimate: estimate };
+  if (!isEEReady() || !_userModel) return result;
   try {
-    let cached = _userNdvi[year];
-    if (!cached) {
-      // Fields are ordered by size, so an even step keeps large and small ones.
-      const all = [..._userFields.values()];
-      const step = Math.max(1, all.length / USER_NDVI_SAMPLE);
-      const sample = [];
-      for (let i = 0; i < all.length; i += step) sample.push(all[Math.floor(i)]);
-      const result = await run(sample);
-      cached = {
-        values: result.values,
-        ranking: Object.values(result.values).filter((v) => v != null),
-        inProgress: result.inProgress,
-        window: result.windowStart ? `${result.windowStart} to ${result.windowEnd}` : null,
-      };
-      _userNdvi[year] = cached;
-    }
-    if (cached.window && !(target.properties.id in cached.values)) {
-      Object.assign(cached.values, (await run([target])).values);
-    }
-    const ndvi = cached.values[target.properties.id] ?? null;
+    reportLiveProgress('Computing NDVI for your field…');
+    const [ndvi, ranking] = await Promise.all([
+      _userModel.ndviOf(_userFields.get(String(fid)).geometry, year),
+      userRanking(year),
+    ]);
     clearLiveError();
-    return {
-      year,
-      district_yield: { value: null },
-      ndvi_estimate: {
-        ndvi,
-        percentile: ndvi == null ? null : percentileRank(ndvi, cached.ranking),
-        window: cached.window,
-        in_progress: cached.inProgress,
-        status: cached.window ? 'ok' : 'not_started',
-        compared_with: `${cached.ranking.length} of your predicted fields`,
-        source: 'Sentinel-2 (live EE)',
-      },
-    };
+    Object.assign(estimate, {
+      ndvi,
+      percentile: ndvi == null ? null : percentileRank(ndvi, ranking.values),
+      window: ranking.window,
+      in_progress: ranking.inProgress,
+      status: ranking.window ? 'ok' : 'not_started',
+    });
   } catch (err) {
     reportLiveError('Earth Engine NDVI query failed', err);
-    return { year, district_yield: { value: null }, ndvi_estimate: empty };
   } finally {
     reportLiveProgress(null);
   }
+  return result;
 }
 
 export function clearLiveCaches() {
-  _userNdvi = {};
+  _userRanking = {};
   Object.keys(_liveStatsCache).forEach((k) => delete _liveStatsCache[k]);
   Object.keys(_liveNdviCache).forEach((k) => delete _liveNdviCache[k]);
   reportLiveProgress(null);
@@ -433,7 +421,7 @@ export async function fetchYield(fid, year) {
       percentile,
       window: fieldNdvi?.window ?? null,
       in_progress: fieldNdvi?.in_progress ?? false,
-      status: staticNdviVal !== null ? 'ok' : (fieldNdvi?.window ? 'ok' : 'not_started'),
+      status: fieldNdvi ? 'ok' : 'needs_sign_in',
       source: 'Sentinel-2 (precomputed)',
     },
   };

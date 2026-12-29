@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import DistrictPicker from './components/DistrictPicker';
 import MapView from './components/MapView';
 import Sidebar from './components/Sidebar';
 import ChartsPanel from './components/ChartsPanel';
 import YieldPanel from './components/YieldPanel';
 import ProjectDialog from './components/ProjectDialog';
-import UploadCsvModal from './components/UploadCsvModal';
+import TrainModelModal from './components/TrainModelModal';
 import {
   fetchFields,
   fetchFieldPoints,
@@ -17,7 +17,8 @@ import {
   fetchYield,
   fetchSindhYieldHistory,
   setFieldPointsRef,
-  setUserFields,
+  setUserModel,
+  addUserField,
   clearLiveCaches,
   setLiveErrorHandler,
   setLiveProgressHandler,
@@ -79,9 +80,12 @@ export default function App() {
   const [sindhHistory, setSindhHistory] = useState(null);
   const [sindhHistoryError, setSindhHistoryError] = useState(null);
 
-  // "Upload your CSV" — user-trained cotton classification
+  // "Train your own model"
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [userPrediction, setUserPrediction] = useState(null);
+  const [userField, setUserField] = useState(null);
+  const [pickStatus, setPickStatus] = useState(null); // { busy, message }
+  const pickCount = useRef(0);
 
   const [eeAuthenticated, setEeAuthenticated] = useState(false);
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
@@ -175,34 +179,60 @@ export default function App() {
   const provinceStats = useMemo(() => provinceStatsFrom(allDistrictStats), [allDistrictStats]);
 
   const selectDistrict = useCallback((name) => {
+    pickCount.current += 1; // drop a field lookup still under way
+    setPickStatus(null);
     setSelectedDistrict(name);
     setSelectedId(null);
   }, []);
 
   const handlePrediction = useCallback((res) => {
+    pickCount.current += 1;
+    setPickStatus(null);
     setSelectedId(null);
-    setUserFields(res?.geojson.features);
-    // __key forces react-leaflet to rebuild the GeoJSON layer; it will not diff
-    // a changed `data` prop on its own.
-    setUserPrediction(res && { ...res, geojson: { ...res.geojson, __key: String(Date.now()) } });
+    setUserField(null);
+    setUserModel(res?.query, res?.prediction.year);
+    setUserPrediction(res);
   }, []);
 
-  const selectedFeature = useMemo(() => {
-    if (selectedId === null) return null;
-    const own = visiblePrediction?.geojson.features.find((f) => f.properties.id === selectedId);
-    if (own) {
-      return {
-        ...own,
+  // Outline the predicted field under a click and select it like any other.
+  const handlePickUserField = useCallback(async (lat, lon) => {
+    if (!visiblePrediction) return;
+    pickCount.current += 1;
+    const ticket = pickCount.current;
+    setPickStatus({ busy: true, message: 'Outlining the field…' });
+    try {
+      const found = await visiblePrediction.query.fieldAt(lat, lon);
+      if (ticket !== pickCount.current) return;
+      if (!found) {
+        setPickStatus({ busy: false, message: 'No cotton was predicted at that spot.' });
+        return;
+      }
+      const feature = {
+        ...found,
         properties: {
-          ...own.properties,
+          ...found.properties,
+          id: `u${ticket}`,
           district: visiblePrediction.district,
           model_name: visiblePrediction.prediction.modelName,
           model_year: visiblePrediction.prediction.year,
         },
       };
+      addUserField(feature);
+      setUserField(feature);
+      setSelectedId(feature.properties.id);
+      setPickStatus(null);
+    } catch (err) {
+      if (ticket === pickCount.current) {
+        setPickStatus({ busy: false, message: `The field could not be outlined: ${err.message}` });
+      }
     }
+  }, [visiblePrediction]);
+
+  const selectedFeature = useMemo(() => {
+    if (selectedId === null) return null;
+    if (userField?.properties.id === selectedId) return userField;
     return polygons?.features.find((f) => f.properties.id === selectedId) || null;
-  }, [polygons, visiblePrediction, selectedId]);
+  }, [polygons, userField, selectedId]);
 
   // Re-fetch stats when EE auth state changes or year/field changes
   const statsDeps = `${selectedId}_${year}_${eeAuthenticated}`;
@@ -361,7 +391,9 @@ export default function App() {
           {loadError && <div className="map-load-error">{loadError}</div>}
           <MapView
             polygons={polygons}
-            userPolygons={visiblePrediction?.geojson || null}
+            userTileUrl={visiblePrediction?.tileUrl || null}
+            userField={userField?.properties.id === selectedId ? userField : null}
+            onPickUserField={handlePickUserField}
             districts={districts}
             selectedDistrict={selectedDistrict}
             boundary={boundary}
@@ -374,7 +406,7 @@ export default function App() {
           />
           <div className="map-legend">
             <span className="legend-swatch legend-swatch-district" /> District
-            {selectedDistrict && (
+            {selectedDistrict && !visiblePrediction && (
               <>
                 <span className="legend-swatch legend-swatch-field" style={{ marginLeft: 12 }} /> Sample cotton field, 2023
               </>
@@ -391,11 +423,16 @@ export default function App() {
               {visiblePrediction ? (
                 <span>
                   <strong>{userPrediction.prediction.modelName}</strong> · {userPrediction.district} {userPrediction.prediction.year} ·{' '}
-                  {userPrediction.prediction.polygonCount.toLocaleString()} patches ·{' '}
                   {Math.round(userPrediction.prediction.totalAreaHa).toLocaleString()} ha ·{' '}
                   {userPrediction.metrics.accuracy == null
                     ? 'accuracy n/a'
-                    : `${(userPrediction.metrics.accuracy * 100).toFixed(1)}% accuracy`}
+                    : `${(userPrediction.metrics.accuracy * 100).toFixed(0)}% test accuracy`}
+                  {' '}·{' '}
+                  {pickStatus ? (
+                    <em>{pickStatus.busy && <span className="ee-live-spinner" />} {pickStatus.message}</em>
+                  ) : (
+                    <em>Click a purple field for its climate and NDVI</em>
+                  )}
                 </span>
               ) : (
                 <span>
@@ -422,6 +459,7 @@ export default function App() {
           year={year}
           onYearChange={setYear}
           onBack={() => setSelectedId(null)}
+          hasOwnModel={Boolean(visiblePrediction)}
           onSignIn={handleSignIn}
           eeAuthenticated={eeAuthenticated}
         />
@@ -442,7 +480,7 @@ export default function App() {
         error={eeError}
       />
 
-      <UploadCsvModal
+      <TrainModelModal
         open={csvModalOpen}
         onClose={() => setCsvModalOpen(false)}
         district={selectedDistrict}
