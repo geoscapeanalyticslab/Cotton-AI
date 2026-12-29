@@ -6,6 +6,7 @@ import {
   stratifiedSplit,
   MIN_PER_CLASS,
 } from '../ml/csv';
+import { locatePoints } from '../ml/pointsInDistrict';
 import { runCottonClassification, DEFAULTS, resolveSeasonWindows } from '../ee/classify';
 
 const SCALE_OPTIONS = [
@@ -40,6 +41,7 @@ export default function UploadCsvModal({
   onClose,
   district,
   districtFeature,
+  districts,
   year,
   eeAuthenticated,
   onSignIn,
@@ -81,14 +83,26 @@ export default function UploadCsvModal({
     if (open && dialogRef.current) dialogRef.current.focus();
   }, [open]);
 
+  // Imagery is loaded for the selected district only, so points elsewhere
+  // cannot be sampled and must not reach the split.
+  const location = useMemo(() => {
+    if (!parsed?.points?.length || !districtFeature) return null;
+    return locatePoints(parsed.points, districtFeature, districts);
+  }, [parsed, districtFeature, districts]);
+
+  const insideCotton = location?.inside.filter((p) => p.class === 1).length ?? 0;
+  const insideOther = (location?.inside.length ?? 0) - insideCotton;
+  const tooFewInside =
+    Boolean(location?.outside) && (insideCotton < MIN_PER_CLASS || insideOther < MIN_PER_CLASS);
+
   const split = useMemo(() => {
-    if (!parsed?.points?.length) return null;
-    return stratifiedSplit(parsed.points, trainPct / 100, Number(seed) || 0);
-  }, [parsed, trainPct, seed]);
+    if (!location?.inside.length) return null;
+    return stratifiedSplit(location.inside, trainPct / 100, Number(seed) || 0);
+  }, [location, trainPct, seed]);
 
   const seasonInfo = useMemo(() => resolveSeasonWindows(year), [year]);
 
-  const blocked = Boolean(parsed?.errors?.length) || !parsed?.points?.length;
+  const blocked = Boolean(parsed?.errors?.length) || !parsed?.points?.length || tooFewInside;
   const canRun =
     eeAuthenticated && !blocked && !running && Boolean(districtFeature) && split?.test?.length > 0;
 
@@ -306,6 +320,20 @@ export default function UploadCsvModal({
               {parsed.errors.map((e) => (
                 <div key={e} className="csv-alert csv-alert-error">{e}</div>
               ))}
+              {location?.outside > 0 && (
+                <div className={`csv-alert ${tooFewInside ? 'csv-alert-error' : 'csv-alert-warn'}`}>
+                  {location.outside} of {parsed.points.length} points are outside {district} District
+                  {tooFewInside
+                    ? `, so the model cannot be trained here (it needs at least ${MIN_PER_CLASS} cotton and ${MIN_PER_CLASS} non-cotton points inside).`
+                    : ' and will not be used.'}
+                  {location.bestDistrict && location.bestDistrict !== district && (
+                    <>
+                      {' '}Most of your points are in <strong>{location.bestDistrict}</strong>. Close
+                      this window, click {location.bestDistrict} on the map, then open it again.
+                    </>
+                  )}
+                </div>
+              )}
               {parsed.warnings.map((w) => (
                 <div key={w} className="csv-alert csv-alert-warn">{w}</div>
               ))}
