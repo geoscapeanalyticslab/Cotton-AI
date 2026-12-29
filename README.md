@@ -37,21 +37,27 @@ r = 0.90 and RMSE 17.3 thousand ha; the Sindh total is 17% too low. Only 2023 is
 mapped, so the app shows no cotton area for other seasons. The `precompute_*`
 and `fix_timedout_*` scripts and `skills.js` belong to the earlier version.
 
-## Upload your CSV — train the model on your own points
+## Train your own model
 
-The orange **Upload your CSV** button in the header opens a dialog that turns
-field-collected GPS points into a cotton map for the selected district and
-season. Everything runs in the browser and in the signed-in user's own Earth
-Engine account; nothing is uploaded to a server of ours and nothing is written
-to an Earth Engine asset.
+**Train your own model** in the header opens a three-step dialog: upload GPS
+points, check the district and season, choose a model. The orange `District`
+dropdown sets the working district for the map and for training.
 
-| Step | Where it happens |
+| Step | Where |
 |---|---|
-| Download the CSV template | `frontend/src/ml/csv.js` (`buildTemplateCsv`) |
-| Parse + validate the upload | `frontend/src/ml/csv.js` (`parseTrainingCsv`) |
-| Stratified train/test split | `frontend/src/ml/csv.js` (`stratifiedSplit`) |
-| Train, score and vectorise | `frontend/src/ee/classify.js` |
-| Dialog and results UI | `frontend/src/components/UploadCsvModal.jsx` |
+| Template, CSV checks, stratified split | `frontend/src/ml/csv.js` |
+| Points inside the selected district | `frontend/src/ml/pointsInDistrict.js` |
+| Models, comparison, map layer, field outlines | `frontend/src/ee/classify.js` |
+| Dialog | `frontend/src/components/TrainModelModal.jsx` |
+
+- **Models:** Random Forest, Gradient Tree Boosting and Support Vector Machine
+  (RBF kernel, bands standardized with the training points). *Compare all three*
+  scores them on the same held-out points, with 95% Wilson intervals.
+- **Map:** the whole result is an Earth Engine tile layer. Clicking it outlines
+  the field there: the seasonal composite is segmented (SNIC) and the segment
+  under the click is cut to predicted cotton. Outlines are approximate.
+- **Field panel:** climate as for the sample fields; NDVI is ranked against all
+  cotton the model predicted in the district.
 
 ### CSV format
 
