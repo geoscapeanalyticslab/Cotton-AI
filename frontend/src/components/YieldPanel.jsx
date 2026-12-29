@@ -90,7 +90,7 @@ export default function YieldPanel({
       <aside className="yield-panel">
         <div className="sidebar-header">
           <div>
-            <div className="sidebar-eyebrow">Cotton field #{selected.id}</div>
+            <div className="sidebar-eyebrow">{selected.source === 'user_model' ? `Your predicted field #${selected.number}` : `Cotton field #${selected.id}`}</div>
             <h2>{selected.district} District</h2>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function YieldPanel({
                   yieldData.ndvi_estimate.status === 'not_started'
                     ? `Boll-formation window (Aug–Sep) hasn't started for ${yieldData.year}`
                     : yieldData.ndvi_estimate.percentile !== null
-                      ? `${ordinal(Math.round(yieldData.ndvi_estimate.percentile))} percentile across mapped fields`
+                      ? `${ordinal(Math.round(yieldData.ndvi_estimate.percentile))} percentile among ${yieldData.ndvi_estimate.compared_with || 'all sample fields'}`
                       : undefined
                 }
                 source="Sentinel-2 (GEE)"

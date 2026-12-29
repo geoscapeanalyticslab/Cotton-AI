@@ -8,7 +8,8 @@
  *   2. the chosen model (random forest, gradient tree boosting or SVM) is
  *      trained on the training points
  *   3. the held-out test points give an honest accuracy / kappa / error matrix
- *   4. the classified image is masked to cropland and vectorised into polygons
+ *   4. the classified image is masked to cropland and drawn as a map layer; the
+ *      field under a click is outlined on request
  *
  * Everything runs in Earth Engine under the user's own signed-in account, via
  * the same token flow the climate and NDVI queries already use. Nothing is
@@ -16,6 +17,7 @@
  */
 import { getEE } from './auth';
 import { evaluate, nextFrame } from './evaluate';
+import { ndviComposite } from './ndvi';
 
 const CS_BAND = 'cs_cdf';
 const CLEAR_THRESHOLD = 0.6;
@@ -23,6 +25,9 @@ const CLEAR_THRESHOLD = 0.6;
 /** ESA WorldCover v200, class 40 = cropland — the same mask the site's stats use. */
 const WORLDCOVER = 'ESA/WorldCover/v200';
 const CROPLAND_CLASS = 40;
+
+/** UTM zone 42N covers all of Sindh west of 72°E. */
+const UTM = 'EPSG:32642';
 
 /** Reflectance bands kept from each seasonal window. */
 const BASE_BANDS = ['B3', 'B4', 'B8', 'B11'];
@@ -340,12 +345,13 @@ export async function compareModels({ region, regionLabel, year, train, test, nu
  * @param {string} [options.model]        key of MODELS
  * @param {number} [options.numTrees]     random forest and boosting only
  * @param {number} [options.seed]
- * @param {number} [options.scale]        metres; classification + vectorising scale
- * @param {number} [options.minAreaHa]    drop predicted patches smaller than this
+ * @param {number} [options.scale]        metres; sampling and area scale
+ * @param {number} [options.minAreaHa]    drop smaller patches from the vector download
  * @param {number} [options.maxPolygons]
  * @param {boolean}[options.croplandMask] restrict output to ESA WorldCover cropland
  * @param {(msg: string) => void} [options.onProgress]
- * @returns {Promise<object>} metrics + GeoJSON FeatureCollection of cotton polygons
+ * @returns {Promise<object>} metrics, a tile layer of the whole result, and `query`
+ *   functions for the field under a click, NDVI and the vector download
  */
 export async function runCottonClassification({
   region,
@@ -406,12 +412,115 @@ export async function runCottonClassification({
   );
   const totalAreaHa = (areaInfo?.area || 0) / 10000;
 
-  report('Tracing field boundaries…');
+  report('Drawing the cotton map…');
   await nextFrame();
+  const tileUrl = await new Promise((resolve, reject) => {
+    cotton.getMapId({ min: 0, max: 1, palette: ['a855f7'] }, (map, err) => {
+      if (err || !map?.urlFormat) reject(new Error(err || 'Earth Engine returned no map layer.'));
+      else resolve(map.urlFormat);
+    });
+  });
 
-  const vectors = cotton
+  return {
+    tileUrl,
+    metrics,
+    prediction: {
+      model,
+      modelName: MODELS[model].name,
+      totalAreaHa,
+      scale,
+      minAreaHa,
+      croplandMask,
+      year,
+      regionLabel,
+      windows,
+      seasonIncomplete: truncated,
+    },
+    query: {
+      fieldAt: (lat, lon) => fieldAt(ee, prepared.image, cotton, lat, lon),
+      ndviRanking: (season) => ndviRanking(ee, cotton, eeRegion, season),
+      ndviOf: (geometry, season) => ndviOf(ee, geometry, season),
+      vectors: () => vectorPatches(ee, cotton, eeRegion, { scale, minAreaHa, maxPolygons }),
+    },
+  };
+}
+
+/**
+ * Outline the predicted cotton field under a point, or null when the point is
+ * not predicted cotton. Neighbouring cotton fields touch in the class map, so
+ * the seasonal composite is segmented and the segment under the click is used.
+ */
+async function fieldAt(ee, composite, cotton, lat, lon) {
+  const point = ee.Geometry.Point([lon, lat]);
+  const bands = composite
+    .bandNames()
+    .filter(ee.Filter.or(ee.Filter.stringEndsWith('item', '_ndvi'), ee.Filter.stringEndsWith('item', '_B8')));
+  const segments = ee.Algorithms.Image.Segmentation.SNIC({
+    image: composite.select(bands),
+    size: 20,
+    compactness: 0.1,
+    connectivity: 4,
+    neighborhoodSize: 80,
+  }).select('clusters');
+
+  const found = await evaluate(
+    segments
+      .updateMask(cotton)
+      .reduceToVectors({
+        geometry: point.buffer(700, 10),
+        crs: UTM,
+        scale: 10,
+        geometryType: 'polygon',
+        eightConnected: false,
+        labelProperty: 'segment',
+        maxPixels: 1e8,
+      })
+      .filterBounds(point)
+      .map((f) => ee.Feature(f.geometry().simplify(8), { area_ha: f.geometry().area(1).divide(10000) }))
+      .limit(1)
+  );
+  const feature = found?.features?.[0];
+  if (!feature) return null;
+  return {
+    type: 'Feature',
+    geometry: feature.geometry,
+    properties: {
+      area_ha: Math.round(feature.properties.area_ha * 10) / 10,
+      ...centroidOf(feature.geometry),
+      source: 'user_model',
+    },
+  };
+}
+
+/** NDVI at random predicted-cotton locations, to rank a single field against. */
+async function ndviRanking(ee, cotton, region, season) {
+  const { image, window, inProgress } = ndviComposite(ee, region, season);
+  if (!image) return { values: [], window: null, inProgress: false };
+  const points = ee.FeatureCollection.randomPoints({ region, points: 2000, seed: 42, maxError: 100 });
+  const onCotton = cotton.sampleRegions({ collection: points, scale: 20, geometries: true, tileScale: 4 });
+  const values = await evaluate(
+    image
+      .sampleRegions({ collection: onCotton.limit(500), scale: 20, tileScale: 4 })
+      .aggregate_array('ndvi')
+  );
+  return { values, window, inProgress };
+}
+
+async function ndviOf(ee, geometry, season) {
+  const region = ee.Geometry(geometry);
+  const { image } = ndviComposite(ee, region, season);
+  if (!image) return null;
+  const out = await evaluate(
+    image.reduceRegion({ reducer: ee.Reducer.mean(), geometry: region, scale: 10, maxPixels: 1e8 })
+  );
+  return out?.ndvi ?? null;
+}
+
+/** Contiguous cotton patches as GeoJSON, largest first. Only built for a download. */
+async function vectorPatches(ee, cotton, region, { scale, minAreaHa, maxPolygons }) {
+  const patches = cotton
     .reduceToVectors({
-      geometry: eeRegion,
+      geometry: region,
       scale,
       geometryType: 'polygon',
       eightConnected: false,
@@ -425,41 +534,13 @@ export async function runCottonClassification({
       return ee.Feature(simplified, { area_ha: simplified.area(scale).divide(10000) });
     })
     .filter(ee.Filter.gte('area_ha', minAreaHa));
-
-  const keptCount = await evaluate(vectors.size());
-  const ordered = vectors.sort('area_ha', false).limit(maxPolygons);
-  const geojson = await evaluate(ordered);
-
-  // Ids start with "u" so they can never clash with the app's own sample fields.
-  const features = (geojson?.features || []).map((f, index) => ({
-    type: 'Feature',
-    geometry: f.geometry,
-    properties: {
-      id: `u${index + 1}`,
-      number: index + 1,
-      ...centroidOf(f.geometry),
-      area_ha: Math.round((f.properties?.area_ha || 0) * 100) / 100,
-      source: 'user_model',
-    },
-  }));
-
+  const geojson = await evaluate(patches.sort('area_ha', false).limit(maxPolygons));
   return {
-    geojson: { type: 'FeatureCollection', features },
-    metrics,
-    prediction: {
-      model,
-      modelName: MODELS[model].name,
-      polygonCount: features.length,
-      polygonsFound: keptCount,
-      truncated: keptCount > features.length,
-      totalAreaHa,
-      scale,
-      minAreaHa,
-      croplandMask,
-      year,
-      regionLabel,
-      windows,
-      seasonIncomplete: truncated,
-    },
+    type: 'FeatureCollection',
+    features: (geojson?.features || []).map((f, index) => ({
+      type: 'Feature',
+      geometry: f.geometry,
+      properties: { id: index + 1, area_ha: Math.round(f.properties.area_ha * 100) / 100 },
+    })),
   };
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
+import DistrictPicker from './components/DistrictPicker';
 import MapView from './components/MapView';
 import Sidebar from './components/Sidebar';
 import ChartsPanel from './components/ChartsPanel';
@@ -9,12 +10,14 @@ import {
   fetchFields,
   fetchFieldPoints,
   fetchDistricts,
+  fetchBoundary,
   fetchAllDistrictStats,
   fetchDistrictStats,
   fetchStats,
   fetchYield,
   fetchSindhYieldHistory,
   setFieldPointsRef,
+  setUserFields,
   clearLiveCaches,
   setLiveErrorHandler,
   setLiveProgressHandler,
@@ -23,6 +26,27 @@ import { signIn, signOut, getSavedProject, preloadEarthEngine } from './ee/auth'
 import './dashboard.css';
 
 const SINDH_CENTER = [26.05, 68.95];
+
+/** Karachi has one official figure for all its units, so it is added here. */
+const KARACHI_OFFICIAL_HA = 740;
+
+/** Same shape as one district's stats, summed over the province. */
+function provinceStatsFrom(all) {
+  if (!all) return null;
+  const list = Object.values(all);
+  const sum = (pick) => list.reduce((total, d) => total + (pick(d) || 0), 0);
+  const cropland = Math.round(sum((d) => d.total_agri_area_ha));
+  return {
+    total_agri_area_ha: cropland,
+    sample_fields: sum((d) => d.sample_fields),
+    official_2023_24: { area_ha: sum((d) => d.official_2023_24?.area_ha) + KARACHI_OFFICIAL_HA, note: null },
+    years: (list[0]?.years || []).map(({ year, status }) => {
+      if (status !== 'mapped') return { year, status, cotton_area_ha: null, cotton_pct: null };
+      const area = sum((d) => d.years.find((y) => y.year === year)?.cotton_area_ha);
+      return { year, status, cotton_area_ha: area, cotton_pct: Math.round((1000 * area) / cropland) / 10 };
+    }),
+  };
+}
 
 function getInitialTheme() {
   const stored = localStorage.getItem('theme');
@@ -33,12 +57,12 @@ function getInitialTheme() {
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [polygons, setPolygons] = useState(null);
-  const [fieldPoints, setFieldPoints] = useState(null);
   const [districts, setDistricts] = useState(null);
+  const [boundary, setBoundary] = useState(null);
   const [allDistrictStats, setAllDistrictStats] = useState(null);
   const [loadError, setLoadError] = useState(null);
 
-  const [selectedDistrict, setSelectedDistrict] = useState('Sanghar');
+  const [selectedDistrict, setSelectedDistrict] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [year, setYear] = useState(2023);
 
@@ -88,13 +112,11 @@ export default function App() {
 
   useEffect(() => {
     fetchDistricts().then(setDistricts).catch(() => {});
+    fetchBoundary().then(setBoundary).catch(() => {});
     fetchAllDistrictStats().then(setAllDistrictStats).catch(() => {});
     fetchSindhYieldHistory().then(setSindhHistory).catch((e) => setSindhHistoryError(e.message));
     fetchFieldPoints()
-      .then((points) => {
-        setFieldPoints(points);
-        setFieldPointsRef(points);
-      })
+      .then(setFieldPointsRef)
       .catch(() => {});
   }, []);
 
@@ -141,19 +163,46 @@ export default function App() {
     );
   }, [districts, selectedDistrict]);
 
-  // A prediction belongs to the district and season it was trained for; it is
-  // hidden (not discarded) while the user looks at another one.
+  // A prediction belongs to the district it was trained for; it is hidden (not
+  // discarded) while the user looks at another one. Like the sample fields, its
+  // patches keep their outline when another season's climate is viewed.
   const visiblePrediction = useMemo(() => {
     if (!userPrediction) return null;
     if (userPrediction.district !== selectedDistrict) return null;
-    if (userPrediction.prediction.year !== year) return null;
     return userPrediction;
-  }, [userPrediction, selectedDistrict, year]);
+  }, [userPrediction, selectedDistrict]);
+
+  const provinceStats = useMemo(() => provinceStatsFrom(allDistrictStats), [allDistrictStats]);
+
+  const selectDistrict = useCallback((name) => {
+    setSelectedDistrict(name);
+    setSelectedId(null);
+  }, []);
+
+  const handlePrediction = useCallback((res) => {
+    setSelectedId(null);
+    setUserFields(res?.geojson.features);
+    // __key forces react-leaflet to rebuild the GeoJSON layer; it will not diff
+    // a changed `data` prop on its own.
+    setUserPrediction(res && { ...res, geojson: { ...res.geojson, __key: String(Date.now()) } });
+  }, []);
 
   const selectedFeature = useMemo(() => {
-    if (!polygons || selectedId === null) return null;
-    return polygons.features.find((f) => f.properties.id === selectedId) || null;
-  }, [polygons, selectedId]);
+    if (selectedId === null) return null;
+    const own = visiblePrediction?.geojson.features.find((f) => f.properties.id === selectedId);
+    if (own) {
+      return {
+        ...own,
+        properties: {
+          ...own.properties,
+          district: visiblePrediction.district,
+          model_name: visiblePrediction.prediction.modelName,
+          model_year: visiblePrediction.prediction.year,
+        },
+      };
+    }
+    return polygons?.features.find((f) => f.properties.id === selectedId) || null;
+  }, [polygons, visiblePrediction, selectedId]);
 
   // Re-fetch stats when EE auth state changes or year/field changes
   const statsDeps = `${selectedId}_${year}_${eeAuthenticated}`;
@@ -234,12 +283,19 @@ export default function App() {
             </h1>
           </div>
           <span className="app-subtitle">
-            All 21 Districts of Sindh, Pakistan &middot; AlphaEarth cotton map (2023) with live climate and NDVI, 2018–2026
+            Sindh, Pakistan &middot; AlphaEarth cotton map (2023) with live climate and NDVI, 2018–2026
           </span>
         </div>
         <div className="app-header-actions">
-          {districts && <span className="field-count">{districts.features.length} Districts</span>}
-          {fieldPoints && <span className="field-count">{fieldPoints.length} Sample Fields</span>}
+          <label className="district-picker" htmlFor="district-select">
+            District
+            <DistrictPicker
+              id="district-select"
+              districts={districts}
+              value={selectedDistrict}
+              onChange={selectDistrict}
+            />
+          </label>
           {eeLiveStatus && (
             <span className="ee-live-status" title={eeLiveStatus}>
               <span className="ee-live-spinner" />
@@ -252,7 +308,7 @@ export default function App() {
             className="csv-upload-btn"
             onClick={() => setCsvModalOpen(true)}
           >
-            <span aria-hidden="true">⬆</span> Upload your CSV
+            Train your own model
             {userPrediction && <span className="csv-upload-badge" title="A model result is loaded" />}
           </button>
 
@@ -292,7 +348,7 @@ export default function App() {
         <YieldPanel
           selected={selectedFeature ? selectedFeature.properties : null}
           selectedDistrict={selectedDistrict}
-          districtStats={currentDistrictStats}
+          districtStats={selectedDistrict ? currentDistrictStats : provinceStats}
           yieldData={yieldData}
           loading={yieldLoading}
           error={yieldError}
@@ -308,10 +364,8 @@ export default function App() {
             userPolygons={visiblePrediction?.geojson || null}
             districts={districts}
             selectedDistrict={selectedDistrict}
-            onSelectDistrict={(dName) => {
-              setSelectedDistrict(dName);
-              setSelectedId(null);
-            }}
+            boundary={boundary}
+            onSelectDistrict={selectDistrict}
             selectedId={selectedId}
             onSelectField={setSelectedId}
             isDark={theme === 'dark'}
@@ -319,11 +373,15 @@ export default function App() {
             zoom={7.5}
           />
           <div className="map-legend">
-            <span className="legend-swatch legend-swatch-district" /> Sindh District Boundary
-            <span className="legend-swatch legend-swatch-field" style={{ marginLeft: 12 }} /> Sample Cotton Field, 2023 (Zoom In)
+            <span className="legend-swatch legend-swatch-district" /> District
+            {selectedDistrict && (
+              <>
+                <span className="legend-swatch legend-swatch-field" style={{ marginLeft: 12 }} /> Sample cotton field, 2023
+              </>
+            )}
             {visiblePrediction && (
               <>
-                <span className="legend-swatch legend-swatch-user" style={{ marginLeft: 12 }} /> Your Model
+                <span className="legend-swatch legend-swatch-user" style={{ marginLeft: 12 }} /> Your model, {visiblePrediction.prediction.year}
               </>
             )}
           </div>
@@ -332,7 +390,7 @@ export default function App() {
             <div className={`user-model-banner${visiblePrediction ? '' : ' is-hidden-layer'}`}>
               {visiblePrediction ? (
                 <span>
-                  <strong>Your model</strong> · {userPrediction.district} {userPrediction.prediction.year} ·{' '}
+                  <strong>{userPrediction.prediction.modelName}</strong> · {userPrediction.district} {userPrediction.prediction.year} ·{' '}
                   {userPrediction.prediction.polygonCount.toLocaleString()} patches ·{' '}
                   {Math.round(userPrediction.prediction.totalAreaHa).toLocaleString()} ha ·{' '}
                   {userPrediction.metrics.accuracy == null
@@ -342,11 +400,14 @@ export default function App() {
               ) : (
                 <span>
                   Your model result for <strong>{userPrediction.district} {userPrediction.prediction.year}</strong>{' '}
-                  is hidden here — switch back to that district and season to see it.
+                  is hidden here.
                 </span>
               )}
+              {!visiblePrediction && (
+                <button type="button" onClick={() => selectDistrict(userPrediction.district)}>Show</button>
+              )}
               <button type="button" onClick={() => setCsvModalOpen(true)}>Details</button>
-              <button type="button" onClick={() => setUserPrediction(null)}>Clear</button>
+              <button type="button" onClick={() => handlePrediction(null)}>Clear</button>
             </div>
           )}
         </div>
@@ -354,12 +415,14 @@ export default function App() {
         <Sidebar
           selected={selectedFeature ? selectedFeature.properties : null}
           selectedDistrict={selectedDistrict}
-          districtStats={currentDistrictStats}
+          districtStats={selectedDistrict ? currentDistrictStats : provinceStats}
           stats={stats}
           loading={statsLoading}
           error={statsError}
           year={year}
           onYearChange={setYear}
+          onBack={() => setSelectedId(null)}
+          onSignIn={handleSignIn}
           eeAuthenticated={eeAuthenticated}
         />
       </main>
@@ -385,16 +448,14 @@ export default function App() {
         district={selectedDistrict}
         districtFeature={selectedDistrictFeature}
         districts={districts}
+        onDistrictChange={selectDistrict}
         year={year}
+        onYearChange={setYear}
         eeAuthenticated={eeAuthenticated}
         onSignIn={handleSignIn}
         signingIn={eeSigningIn}
-        onResult={(res) =>
-          // __key forces react-leaflet to rebuild the GeoJSON layer; it will
-          // not diff a changed `data` prop on its own.
-          setUserPrediction({ ...res, geojson: { ...res.geojson, __key: String(Date.now()) } })
-        }
-        onClear={() => setUserPrediction(null)}
+        onResult={handlePrediction}
+        onClear={() => handlePrediction(null)}
         result={userPrediction}
       />
 

@@ -32,6 +32,9 @@ export default function Sidebar({
   error,
   year,
   onYearChange,
+  onBack,
+  onSignIn,
+  eeAuthenticated,
 }) {
   const [rainfallSource, setRainfallSource] = useState('chirps');
 
@@ -45,10 +48,18 @@ export default function Sidebar({
       <aside className="sidebar">
         <div className="sidebar-header">
           <div>
-            <div className="sidebar-eyebrow">Cotton Field #{selected.id}</div>
+            <button type="button" className="back-link" onClick={onBack}>
+              &larr; {selected.district} overview
+            </button>
+            <div className="sidebar-eyebrow">
+              {selected.source === 'user_model' ? `Your predicted field #${selected.number}` : `Cotton Field #${selected.id}`}
+            </div>
             <h2>{selected.district} District</h2>
             <div className="sidebar-meta">
-              {selected.area_ha?.toLocaleString()} ha &middot; mapped as cotton in 2023
+              {selected.area_ha?.toLocaleString()} ha &middot;{' '}
+              {selected.source === 'user_model'
+                ? `predicted by your ${selected.model_name} model, ${selected.model_year}`
+                : 'mapped as cotton in 2023'}
             </div>
             {formatCoord(selected.centroid_lat, selected.centroid_lon) && (
               <div className="sidebar-meta sidebar-coord tabular">
@@ -76,6 +87,19 @@ export default function Sidebar({
         )}
 
         {error && !loading && <div className="sidebar-status sidebar-error">{error}</div>}
+
+        {stats?.no_data && !loading && !error && (
+          <div className="sidebar-hint-box">
+            {eeAuthenticated ? (
+              'No climate data are available for this field and season.'
+            ) : (
+              <>
+                Climate and NDVI are computed live in your Earth Engine project.{' '}
+                <button type="button" className="link-btn" onClick={onSignIn}>Sign in with Google (GEE)</button>
+              </>
+            )}
+          </div>
+        )}
 
         {stats && !loading && !error && !stats.no_data && (
           <>
@@ -162,8 +186,8 @@ export default function Sidebar({
     <aside className="sidebar">
       <div className="sidebar-header">
         <div>
-          <div className="sidebar-eyebrow">District Level &middot; Sindh</div>
-          <h2>{selectedDistrict || 'Sanghar'} District</h2>
+          <div className="sidebar-eyebrow">{selectedDistrict ? <>District Level &middot; Sindh</> : 'Province Level'}</div>
+          <h2>{selectedDistrict ? `${selectedDistrict} District` : 'Sindh Province'}</h2>
           <div className="sidebar-meta">
             {districtStats?.total_agri_area_ha?.toLocaleString()} ha cropland total
           </div>
@@ -215,7 +239,13 @@ export default function Sidebar({
       </section>
 
       <div className="sidebar-hint-box">
-        💡 <strong>Zoom in on the map</strong> to reveal sample cotton fields mapped in 2023, and click one for its climate and NDVI in any season.
+        {!selectedDistrict ? (
+          <>💡 <strong>Choose a district</strong> from the list at the top, or click one on the map, to see its cotton fields.</>
+        ) : districtStats?.sample_fields ? (
+          <>💡 <strong>Click a field</strong> on the map for its climate and NDVI in any season.</>
+        ) : (
+          <>💡 No cotton fields were mapped here in 2023. You can still train a model with your own points.</>
+        )}
       </div>
 
       <footer className="sidebar-footer">

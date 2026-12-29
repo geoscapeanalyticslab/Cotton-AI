@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapContainer, TileLayer, GeoJSON, LayersControl, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, CircleMarker, LayersControl, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 
 const FIELD_FILL = '#1baf7a';
@@ -12,12 +12,18 @@ const DISTRICT_SELECTED_FILL = '#10b981';
 /** Polygons predicted by the user's own uploaded training points. */
 const USER_FILL = '#a855f7';
 
-function userPolygonStyle() {
+/** Below this zoom a field is only a few pixels wide, so a dot stands in for it. */
+const FIELD_OUTLINE_ZOOM = 11;
+
+const BOUNDARY_STYLE = { color: '#f8fafc', weight: 3, fill: false, interactive: false };
+
+function userPolygonStyle(feature, selectedId) {
+  const selected = feature.properties.id === selectedId;
   return {
-    color: USER_FILL,
-    weight: 1.2,
-    fillColor: USER_FILL,
-    fillOpacity: 0.45,
+    color: selected ? SELECTED_FILL : USER_FILL,
+    weight: selected ? 2.5 : 1.2,
+    fillColor: selected ? SELECTED_FILL : USER_FILL,
+    fillOpacity: selected ? 0.6 : 0.45,
   };
 }
 
@@ -43,42 +49,15 @@ function districtStyle(feature, selectedDistrict) {
   };
 }
 
-function FitToBounds({ districts, polygons, selectedDistrict }) {
+/** Show the chosen district, or all of Sindh when none is chosen. */
+function FitToBounds({ districts, selectedDistrict }) {
   const map = useMap();
-  const initialFitted = useRef(false);
-
   useEffect(() => {
-    if (selectedDistrict && districts) {
-      const match = districts.features.find((f) => {
-        const dName = f.properties.district_name || f.properties.ADM2_NAME;
-        return dName?.toLowerCase() === selectedDistrict.toLowerCase();
-      });
-      if (match) {
-        const bounds = L.geoJSON(match).getBounds();
-        if (bounds.isValid()) {
-          map.fitBounds(bounds, { padding: [30, 30] });
-          return;
-        }
-      }
-    }
-
-    if (!initialFitted.current) {
-      if (districts) {
-        const bounds = L.geoJSON(districts).getBounds();
-        if (bounds.isValid()) {
-          map.fitBounds(bounds, { padding: [20, 20] });
-          initialFitted.current = true;
-        }
-      } else if (polygons) {
-        const bounds = L.geoJSON(polygons).getBounds();
-        if (bounds.isValid()) {
-          map.fitBounds(bounds, { padding: [24, 24] });
-          initialFitted.current = true;
-        }
-      }
-    }
-  }, [selectedDistrict, districts, polygons, map]);
-
+    if (!districts) return;
+    const match = districts.features.find((f) => f.properties.district_name === selectedDistrict);
+    const bounds = L.geoJSON(match || districts).getBounds();
+    if (bounds.isValid()) map.fitBounds(bounds, { padding: [20, 20] });
+  }, [selectedDistrict, districts, map]);
   return null;
 }
 
@@ -91,7 +70,19 @@ function ZoomTracker({ onZoomChange }) {
   return null;
 }
 
+/** Bring a field that was picked from far out into view. */
+function ZoomToField({ feature }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!feature || map.getZoom() >= FIELD_OUTLINE_ZOOM) return;
+    const bounds = L.geoJSON(feature).getBounds();
+    if (bounds.isValid()) map.fitBounds(bounds, { maxZoom: 14 });
+  }, [feature, map]);
+  return null;
+}
+
 export default function MapView({
+  boundary,
   polygons,
   userPolygons,
   districts,
@@ -107,7 +98,33 @@ export default function MapView({
   const districtLayerRef = useRef(null);
   const fieldLayerRef = useRef(null);
 
-  const showFields = currentZoom >= 9.5;
+  const userLayerRef = useRef(null);
+  const showOutlines = currentZoom >= FIELD_OUTLINE_ZOOM;
+  const selectedFeature =
+    selectedId === null
+      ? null
+      : [...(userPolygons?.features || []), ...(polygons?.features || [])].find(
+          (f) => f.properties.id === selectedId
+        ) || null;
+
+  // Leaflet handlers are bound once per layer, so they read the current
+  // selection from a ref instead of the value captured when they were bound.
+  const current = useRef({ selectedDistrict, selectedId, isDark });
+  useEffect(() => {
+    current.current = { selectedDistrict, selectedId, isDark };
+  }, [selectedDistrict, selectedId, isDark]);
+
+  useEffect(() => {
+    userLayerRef.current?.eachLayer((sub) => {
+      sub.setStyle(userPolygonStyle(sub.feature, selectedId));
+      if (sub.feature.properties.id === selectedId) sub.bringToFront();
+    });
+  }, [selectedId, userPolygons]);
+
+  // The user's own result stays above the sample fields, so it takes the click.
+  useEffect(() => {
+    userLayerRef.current?.bringToFront();
+  }, [showOutlines, polygons, userPolygons]);
 
   useEffect(() => {
     const layer = districtLayerRef.current;
@@ -144,7 +161,11 @@ export default function MapView({
         </LayersControl.BaseLayer>
       </LayersControl>
 
-      <FitToBounds districts={districts} polygons={polygons} selectedDistrict={selectedDistrict} />
+      <FitToBounds districts={districts} selectedDistrict={selectedDistrict} />
+
+      <ZoomToField feature={selectedFeature} />
+
+      {boundary && <GeoJSON data={boundary} style={BOUNDARY_STYLE} interactive={false} />}
 
       {/* Sindh Districts Boundaries */}
       {districts && (
@@ -172,10 +193,11 @@ export default function MapView({
                 if (onSelectDistrict) onSelectDistrict(name);
               },
               mouseover: (e) => {
+                if (current.current.selectedDistrict === name) return;
                 e.target.setStyle({ fillOpacity: 0.35, weight: 2.5 });
               },
               mouseout: (e) => {
-                e.target.setStyle(districtStyle(feature, selectedDistrict));
+                e.target.setStyle(districtStyle(feature, current.current.selectedDistrict));
               },
             });
           }}
@@ -187,22 +209,43 @@ export default function MapView({
       {userPolygons && userPolygons.features?.length > 0 && (
         <GeoJSON
           key={userPolygons.__key || 'user-polygons'}
+          ref={userLayerRef}
           data={userPolygons}
-          style={userPolygonStyle}
+          style={(feature) => userPolygonStyle(feature, selectedId)}
           onEachFeature={(feature, layer) => {
             const area = feature.properties?.area_ha;
+            layer.on('click', (e) => {
+              L.DomEvent.stopPropagation(e);
+              if (onSelectField) onSelectField(feature.properties.id);
+            });
             layer.bindTooltip(
-              `<div class="district-tooltip"><strong>Your model: cotton</strong><br/>` +
-                `<span class="tooltip-sub">${area ? `${area.toLocaleString()} ha` : 'predicted patch'}</span></div>`,
+              `<div class="district-tooltip"><strong>Your predicted field #${feature.properties.number}</strong><br/>` +
+                `<span class="tooltip-sub">${area ? `${area.toLocaleString()} ha` : 'cotton'} · click for climate and NDVI</span></div>`,
               { sticky: true, opacity: 0.95 }
             );
           }}
         />
       )}
 
-      {/* Granular Field Polygons Layer (visible on zoom >= 9.5) */}
-      {showFields && polygons && (
+      {/* Sample fields: dots from far out, outlines from close up */}
+      {!showOutlines &&
+        polygons?.features.map((f) => (
+          <CircleMarker
+            key={f.properties.id}
+            center={[f.properties.centroid_lat, f.properties.centroid_lon]}
+            radius={6}
+            pathOptions={{ color: '#ffffff', weight: 1.5, fillColor: FIELD_FILL, fillOpacity: 0.95 }}
+            eventHandlers={{
+              click: (e) => {
+                L.DomEvent.stopPropagation(e);
+                if (onSelectField) onSelectField(f.properties.id);
+              },
+            }}
+          />
+        ))}
+      {showOutlines && polygons && (
         <GeoJSON
+          key={`fields-${polygons.features[0]?.properties.district || 'none'}`}
           ref={fieldLayerRef}
           data={polygons}
           style={(feature) => fieldStyle(feature, selectedId, isDark)}
@@ -212,13 +255,14 @@ export default function MapView({
               if (onSelectField) onSelectField(feature.properties.id);
             });
             layer.on('mouseover', () => {
-              if (feature.properties.id !== selectedId) {
+              if (feature.properties.id !== current.current.selectedId) {
                 layer.setStyle({ fillOpacity: 0.55 });
               }
             });
             layer.on('mouseout', () => {
-              if (feature.properties.id !== selectedId) {
-                layer.setStyle(fieldStyle(feature, selectedId, isDark));
+              const { selectedId: id, isDark: dark } = current.current;
+              if (feature.properties.id !== id) {
+                layer.setStyle(fieldStyle(feature, id, dark));
               }
             });
           }}

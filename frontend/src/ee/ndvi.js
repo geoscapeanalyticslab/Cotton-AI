@@ -42,6 +42,27 @@ function maskS2(img) {
   return scaled.updateMask(clear).copyProperties(img, ['system:time_start']);
 }
 
+/**
+ * NDVI of the median cloud-masked Sentinel-2 composite for boll formation.
+ * `image` is null when the window has not begun.
+ */
+export function ndviComposite(ee, bounds, year) {
+  const { start, end, inProgress } = bollWindowForYear(year);
+  if (!start) return { image: null, window: null, inProgress: false };
+  const startDate = start.toISOString().slice(0, 10);
+  const endDate = end.toISOString().slice(0, 10);
+  const image = ee
+    .ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
+    .filterBounds(bounds)
+    .filterDate(startDate, endDate)
+    .linkCollection(ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED'), [CS_BAND])
+    .map(maskS2)
+    .median()
+    .normalizedDifference(['B8', 'B4'])
+    .rename('ndvi');
+  return { image, startDate, endDate, window: `${startDate} to ${endDate}`, inProgress };
+}
+
 function toEePoint(ee, point) {
   return ee.Feature(ee.Geometry.Point([point.lon, point.lat]), { id: point.id });
 }
@@ -60,7 +81,7 @@ function toEePoint(ee, point) {
  */
 export async function computeNdviForAllFields(points, year, onProgress) {
   const ee = getEE();
-  const { start, end, inProgress } = bollWindowForYear(year);
+  const { start, inProgress } = bollWindowForYear(year);
 
   if (!start) {
     return { values: {}, inProgress: false, windowStart: null, windowEnd: null };
@@ -71,21 +92,11 @@ export async function computeNdviForAllFields(points, year, onProgress) {
     return { values: {}, inProgress: false, windowStart: null, windowEnd: null };
   }
 
-  const startDate = start.toISOString().slice(0, 10);
-  const endDate = end.toISOString().slice(0, 10);
-
   // Build the composite once over every field. Each batch then only runs the
   // (cheap) zonal reduction against the same image graph.
   const allPoints = ee.FeatureCollection(items.map((p) => toEePoint(ee, p)));
 
-  const col = ee
-    .ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
-    .filterBounds(allPoints)
-    .filterDate(startDate, endDate)
-    .linkCollection(ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED'), [CS_BAND])
-    .map(maskS2);
-
-  const ndviImg = col.median().normalizedDifference(['B8', 'B4']).rename('ndvi');
+  const { image: ndviImg, startDate, endDate } = ndviComposite(ee, allPoints, year);
 
   const values = {};
   const total = Math.ceil(items.length / BATCH_SIZE);
