@@ -322,6 +322,7 @@ export default function UploadCsvModal({
               ))}
               {location?.outside > 0 && (
                 <div className={`csv-alert ${tooFewInside ? 'csv-alert-error' : 'csv-alert-warn'}`}>
+                  <span>
                   {location.outside} of {parsed.points.length} points are outside {district} District
                   {tooFewInside
                     ? `, so the model cannot be trained here (it needs at least ${MIN_PER_CLASS} cotton and ${MIN_PER_CLASS} non-cotton points inside).`
@@ -332,6 +333,7 @@ export default function UploadCsvModal({
                       this window, click {location.bestDistrict} on the map, then open it again.
                     </>
                   )}
+                  </span>
                 </div>
               )}
               {parsed.warnings.map((w) => (
